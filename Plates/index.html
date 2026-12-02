@@ -207,6 +207,9 @@ nav.tabs button[aria-current="page"]{color:var(--ink)}
 }
 @keyframes rise{from{transform:translateY(40px); opacity:0}}
 @media (prefers-reduced-motion: reduce){ .panel{animation:none} }
+/* the exercise picker keeps a fixed height, so the search box stays put above the keyboard however few results match */
+.panel.tall{height:calc(100dvh - env(safe-area-inset-top) - 24px)}
+.panel.tall .pbody{padding-bottom:55vh}
 .phead{display:flex; align-items:center; justify-content:space-between; padding:16px 16px 10px}
 .phead h2{font:800 22px var(--display)}
 .pbody{overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 16px calc(env(safe-area-inset-bottom) + 20px)}
@@ -621,14 +624,16 @@ function renderSheet(){
     </div>`;
   }
   sheetEl.innerHTML = `<div class="scrim" data-act="close"></div>
-    <div class="panel" role="dialog" aria-modal="true" aria-label="${title}">
+    <div class="panel${s.type === 'picker' ? ' tall' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
       <div class="phead"><h2>${title}</h2><button class="link" data-act="close">${s.type === 'settings' ? 'Done' : 'Cancel'}</button></div>
       <div class="pbody">${body}</div>
     </div>`;
 }
 function pickList(){
   const s = ui.sheet, q = (s.q || '').trim().toLowerCase(), used = lastUsed();
-  const match = e => !q || e.name.toLowerCase().includes(q);
+  // ignore spaces, hyphens and word order: "neutral grip pull down" finds "Neutral-grip lat pulldown"
+  const squash = t => t.toLowerCase().replace(/[^a-z0-9]/g, ''), words = q.split(/[^a-z0-9]+/).filter(Boolean);
+  const match = e => { const n = squash(e.name); return words.every(w => n.includes(w)); };
   const row = e => `<button data-act="choose" data-id="${esc(e.id)}">${esc(e.name)}</button>`;
   const block = (title, list) => list.length ? `<div class="group">${title}</div><div class="list">${list.map(row).join('')}</div>` : '';
   const recent = S.exercises.filter(e => used[e.id] && match(e)).sort((a,b) => used[a.id] < used[b.id] ? 1 : -1);
@@ -637,7 +642,7 @@ function pickList(){
   const ses = S.sessions[ui.date], pref = (ses && ses.type && TYPE_GROUPS[ses.type.split(' ')[0]]) || [];
   for (const g of [...pref, ...GROUPS.filter(x => !pref.includes(x))]) h += block(g, S.exercises.filter(e => e.group === g && match(e)));
   const typed = (s.q || '').trim();
-  if (typed && !S.exercises.some(e => e.name.toLowerCase() === q))
+  if (typed && words.length && !S.exercises.some(e => squash(e.name) === squash(typed)))
     h += `<div class="create"><p>Add “${esc(typed)}” as a new exercise under:</p><div class="chips">${GROUPS.map(g => `<button data-act="create" data-g="${g}">${g}</button>`).join('')}</div></div>`;
   return h;
 }
