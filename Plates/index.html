@@ -533,8 +533,10 @@ function logView(){
         <input class="locknum" type="text" inputmode="numeric" autocomplete="off" data-locker value="${esc((ses && ses.locker && ses.locker.num) || '')}" placeholder="No." aria-label="Locker number">
         <button class="planbtn" data-act="plan">Plan</button>
       </div>
-    </section>
-    <textarea class="note daynote" data-daynote rows="1" placeholder="Notes for the whole workout" aria-label="Notes for the whole workout">${esc((ses && ses.note) || '')}</textarea>`;
+    </section>`;
+  // the notes box appears once the day has an exercise (or already has a note)
+  if (entries.length || (ses && noteOf(ses)))
+    h += `<textarea class="note daynote" data-daynote rows="1" placeholder="Notes for the whole workout" aria-label="Notes for the whole workout">${esc((ses && ses.note) || '')}</textarea>`;
   if (!entries.length){
     h += `<div class="empty"><strong>Nothing logged ${isToday ? 'yet today' : 'on this day'}</strong>${type ? 'Add your first exercise, or start from an earlier ' + type + ' day.' : 'Pick the workout above, then add your first exercise.'}</div>
           <button class="primary" data-act="add-ex">Add exercise</button>`;
