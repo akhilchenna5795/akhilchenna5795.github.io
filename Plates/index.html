@@ -291,6 +291,15 @@ nav.tabs button[aria-current="page"]{color:var(--accent); font-weight:700}
 .list button:active{background:var(--field)}
 .chips button{font:600 15px var(--display)}
 #view{padding-top:calc(env(safe-area-inset-top) + 18px)}
+.entry-head h3{flex:1; min-width:0}
+.grip{flex:none; width:44px; height:44px; margin:-10px -10px -10px 0; display:grid; place-items:center; color:var(--muted); touch-action:none; -webkit-touch-callout:none; cursor:grab}
+.grip svg{width:20px; height:20px}
+#view.sorting{-webkit-user-select:none; user-select:none}
+#view.sorting .entry > :not(.entry-head){display:none}
+#view.sorting .entry{transition:transform .16s ease}
+#view.sorting .entry.dragging{transition:none; position:relative; z-index:3; background:var(--raise); box-shadow:0 10px 28px rgba(0,0,0,.45)}
+#view.sorting .entry.dragging .grip{color:var(--accent); cursor:grabbing}
+@media (prefers-reduced-motion: reduce){ #view.sorting .entry{transition:none} }
 .lockrow{display:flex; align-items:center; gap:8px; margin-top:10px}
 .lockrow .lk{font-size:13px; font-weight:600; color:var(--muted)}
 .lockseg{flex:none; background:var(--field); padding:3px; border-radius:10px}
@@ -480,6 +489,7 @@ const ICON = {
   right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5l7 7-7 7"/></svg>',
   down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5l7 7 7-7"/></svg>',
   x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  grip:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>',
   gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>'
 };
 
@@ -532,7 +542,7 @@ function logView(){
   entries.forEach((e, i) => {
     const prev = history(e.exId).filter(x => x.key < k).pop(), target = planItem(type, e.exId);
     h += `<section class="card entry" data-i="${i}">
-      <div class="entry-head"><h3>${esc(exName(e.exId))}</h3>${deltaBadge(e, prev)}</div>
+      <div class="entry-head"><h3>${esc(exName(e.exId))}</h3>${deltaBadge(e, prev)}${entries.length > 1 ? `<button class="grip" aria-label="Move ${esc(exName(e.exId))}. Drag, or use the up and down arrow keys">${ICON.grip}</button>` : ''}</div>
       ${target ? `<p class="target">Plan: ${PLAN_SETS} sets of ${target[1]} reps</p>` : ''}
       <p class="last">${prev ? `Last time, ${shortDate(prev.key)}: ${esc(summary(prev.sets, e.exId).join(', then '))}${prev.note ? `<br>“${esc(prev.note)}”` : ''}` : 'First time logging this one'}</p>
       <div class="sets">${e.sets.map((s, j) => `
@@ -743,6 +753,75 @@ function scrub(e){
   card.querySelector('.val b').textContent = c.tick(best.v);
   card.querySelector('.when').textContent = shortDate(best.key);
 }
+/* ---------- drag an exercise card by its grip to reorder the day ---------- */
+let drag = null;
+function moveEntry(from, to){
+  const arr = S.sessions[ui.date].entries;
+  if (to < 0 || to >= arr.length || to === from) return false;
+  arr.splice(to, 0, arr.splice(from, 1)[0]); save(); return true;
+}
+function dragLayout(){
+  const d = drag, dy = d.offset + (d.y - d.startY) + (scrollY - d.scroll0);
+  d.card.style.transform = `translateY(${dy}px) scale(1.02)`;
+  const mid = d.tops[d.from] + d.hs[d.from] / 2 + dy;
+  let to = d.from;
+  d.cards.forEach((c, i) => {
+    if (i === d.from) return;
+    const m = d.tops[i] + d.hs[i] / 2;
+    if (i > d.from && mid > m) to = Math.max(to, i);
+    if (i < d.from && mid < m) to = Math.min(to, i);
+  });
+  const shift = d.hs[d.from] + d.gap;
+  d.cards.forEach((c, i) => {
+    if (i === d.from) return;
+    c.style.transform = i > d.from && i <= to ? `translateY(${-shift}px)` : i < d.from && i >= to ? `translateY(${shift}px)` : '';
+  });
+  d.to = to;
+}
+function dragTick(){
+  if (!drag) return;
+  if (drag.y < 110) scrollBy(0, -9); else if (drag.y > innerHeight - 130) scrollBy(0, 9);
+  dragLayout(); drag.raf = requestAnimationFrame(dragTick);
+}
+function dragEnd(commit){
+  if (!drag) return;
+  dragLayout();                        // settle on the final position even if no frame ran since the last move
+  const d = drag; drag = null; cancelAnimationFrame(d.raf);
+  view.classList.remove('sorting');
+  if (commit) moveEntry(d.from, d.to);
+  render();
+  const card = view.querySelector(`.entry[data-i="${commit ? d.to : d.from}"]`);
+  if (card) card.scrollIntoView({block:'nearest'});
+}
+view.addEventListener('pointerdown', e => {
+  const g = e.target.closest && e.target.closest('.grip'); if (!g || drag) return;
+  const card = g.closest('.entry'), cards = [...view.querySelectorAll('.entry')];
+  if (cards.length < 2) return;
+  e.preventDefault();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  flush();
+  // collapse every card to its title so the whole day fits under the finger, keeping the grabbed card in place
+  const before = card.getBoundingClientRect().top;
+  view.classList.add('sorting');
+  scrollBy(0, card.getBoundingClientRect().top - before);
+  const rects = cards.map(c => c.getBoundingClientRect()), from = cards.indexOf(card);
+  drag = {card, cards, from, to:from, id:e.pointerId, y:e.clientY, startY:e.clientY, scroll0:scrollY,
+          tops:rects.map(r => r.top + scrollY), hs:rects.map(r => r.height), gap:12,
+          offset:e.clientY - (rects[from].top + rects[from].height / 2)};
+  card.classList.add('dragging');
+  try { g.setPointerCapture(e.pointerId); } catch (err) {}
+  drag.raf = requestAnimationFrame(dragTick);
+});
+view.addEventListener('pointermove', e => { if (drag && e.pointerId === drag.id){ drag.y = e.clientY; e.preventDefault(); } });
+view.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.id) dragEnd(true); });
+view.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) dragEnd(false); });
+view.addEventListener('keydown', e => {
+  const g = e.target.closest && e.target.closest('.grip'); if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  e.preventDefault();
+  const i = +g.closest('.entry').dataset.i, to = i + (e.key === 'ArrowUp' ? -1 : 1);
+  if (moveEntry(i, to)){ render(); const n = view.querySelector(`.entry[data-i="${to}"] .grip`); if (n) n.focus(); }
+});
+
 view.addEventListener('pointerdown', scrub);
 view.addEventListener('pointermove', scrub);
 
