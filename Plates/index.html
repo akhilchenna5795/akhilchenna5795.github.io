@@ -291,6 +291,28 @@ nav.tabs button[aria-current="page"]{color:var(--accent); font-weight:700}
 .list button:active{background:var(--field)}
 .chips button{font:600 15px var(--display)}
 #view{padding-top:calc(env(safe-area-inset-top) + 18px)}
+.lockrow{display:flex; align-items:center; gap:8px; margin-top:10px}
+.lockrow .lk{font-size:13px; font-weight:600; color:var(--muted)}
+.lockseg{flex:none; background:var(--field); padding:3px; border-radius:10px}
+.lockseg button{width:50px; height:38px; flex:none; border-radius:8px; font-size:13px}
+.locknum{width:62px; height:44px; border-radius:10px; border:2px solid transparent; background:var(--field); color:var(--ink); font:700 17px var(--display); text-align:center; outline:0; padding:0; -webkit-appearance:none; appearance:none; font-variant-numeric:tabular-nums}
+.locknum:focus{border-color:var(--accent)}
+.locknum::placeholder{color:var(--muted); font-weight:600; font-size:14px}
+.planbtn{margin-left:auto; height:44px; padding:0 16px; border-radius:10px; background:var(--accent-soft); color:var(--accent-ink); font-size:14px; font-weight:700}
+.target{font-size:13px; font-weight:600; color:var(--accent-ink); margin-top:3px}
+.panel.full{height:calc(100dvh - env(safe-area-inset-top) - 24px)}
+.plan .card + .card{margin-top:12px}
+.pfocus{font-size:13.5px; color:var(--muted); margin:2px 0 8px}
+.prow{display:grid; grid-template-columns:20px 1fr auto; gap:10px; align-items:baseline; padding:10px 0; border-top:1px solid var(--line)}
+.prow .pn{font-size:13px; font-weight:600; color:var(--muted)}
+.prow .pname{font-size:15.5px; font-weight:600}
+.prow .pname small{display:block; font-size:12.5px; font-weight:500; color:var(--muted)}
+.prow .pt{font-size:14.5px; font-weight:700; color:var(--accent-ink); font-variant-numeric:tabular-nums; white-space:nowrap}
+.vrow{display:grid; grid-template-columns:1fr 44px 44px 96px; gap:8px; padding:9px 0; border-top:1px solid var(--line); font-size:14.5px; font-variant-numeric:tabular-nums}
+.vrow span:nth-child(2){font-weight:700}
+.vrow span:last-child{color:var(--soft)}
+.vrow.vhead{border-top:0; font-size:12.5px; font-weight:600; color:var(--muted); padding-top:0}
+.vrow.vhead span{color:var(--muted); font-weight:600}
 </style>
 </head>
 <body>
@@ -368,6 +390,43 @@ function suggestWeek(k, type){      // same week as the last workout, or the nex
   const w = S.sessions[before[before.length-1]].week;
   const taken = type && Object.keys(S.sessions).some(x => x !== k && S.sessions[x].week === w && S.sessions[x].type === type);
   return taken ? w + 1 : w;
+}
+// The training plan: exercise id, rep range, muscle counted in weekly volume, optional alternative.
+const PLAN_SETS = 3;
+const PLAN = {
+  'Push':     {focus:'Chest and triceps', items:[
+    ['bench-press','8–10','Chest'], ['incline-dumbbell-press','8–12','Chest'], ['dumbbell-shoulder-press','8–12','Shoulders'],
+    ['triceps-pushdown','10–12','Triceps'], ['cable-overhead-triceps-extension','10–15','Triceps'], ['lateral-raise','12–15','Shoulders']]},
+  'Pull':     {focus:'Back width, biceps and forearms', items:[
+    ['lat-pulldown','8–12','Back'], ['seated-cable-row','8–12','Back'], ['neutral-grip-lat-pulldown','10–12','Back'],
+    ['dumbbell-curl','8–12','Biceps'], ['hammer-curl','10–12','Biceps'], ['reverse-pec-deck','12–15','Rear delts'], ['reverse-ez-bar-curl','12–15','Forearms']]},
+  'Legs':     {focus:'Legs, plus wrist curls', items:[
+    ['leg-press','8–12','Legs','or squats'], ['deadlift','8–12','Legs'], ['leg-extension','10–15','Legs'],
+    ['prone-leg-curl','10–15','Legs'], ['calf-raise','12–15','Legs'], ['wrist-curl','12–15','Forearms']]},
+  'Push 2nd': {focus:'Shoulders, chest and triceps', items:[
+    ['dumbbell-shoulder-press','8–12','Shoulders'], ['incline-machine-press','8–12','Chest'], ['rope-pushdown','10–12','Triceps'],
+    ['dumbbell-overhead-triceps-extension','10–15','Triceps'], ['pec-deck','12–15','Chest','or cable fly'], ['cable-lateral-raise','12–15','Shoulders']]},
+  'Pull 2nd': {focus:'Back thickness, biceps and traps', items:[
+    ['wide-grip-seated-cable-row','8–12','Back'], ['assisted-pull-up','8–12','Back','or neutral-grip pulldown'], ['single-arm-dumbbell-row','10–12','Back'],
+    ['preacher-curl','10–12','Biceps'], ['incline-dumbbell-curl','6–10','Biceps'], ['reverse-pec-deck','12–15','Rear delts'], ['shrug','10–15','Upper traps']]}
+};
+const MUSCLES = [['Biceps','High'],['Triceps','High'],['Forearms','High'],['Back','High'],['Chest','High'],['Shoulders','High'],['Rear delts','Moderate'],['Upper traps','Moderate'],['Legs','Maintenance']];
+const planItem = (type, exId) => PLAN[type] && PLAN[type].items.find(it => it[0] === exId);
+const lockerText = ses => { const l = ses && ses.locker; return l && (l.side || l.num) ? [l.side, 'locker', l.num].filter(Boolean).join(' ') : ''; };
+function planBody(){
+  let h = '<div class="plan">';
+  for (const t of TYPES){
+    h += `<section class="card" data-plan="${t}"><div class="wd-head"><h2>${t}</h2><span>${PLAN[t].items.length} exercises</span></div><p class="pfocus">${PLAN[t].focus}</p>
+      ${PLAN[t].items.map((it, i) => `<div class="prow"><span class="pn">${i+1}</span><span class="pname">${esc(exName(it[0]))}${it[3] ? `<small>${it[3]}</small>` : ''}</span><span class="pt">${PLAN_SETS} × ${it[1]}</span></div>`).join('')}</section>`;
+  }
+  h += `<section class="card"><div class="wd-head"><h2>Weekly training volume</h2></div><p class="pfocus">Direct sets per muscle across the five workouts.</p>
+    <div class="vrow vhead"><span>Muscle</span><span>Sets</span><span>Days</span><span>Priority</span></div>`;
+  for (const [m, pri] of MUSCLES){
+    let sets = 0, days = 0;
+    for (const t of TYPES){ const n = PLAN[t].items.filter(it => it[2] === m).length; sets += n * PLAN_SETS; if (n) days++; }
+    h += `<div class="vrow"><span>${m}</span><span>${sets}</span><span>${days}×</span><span>${pri}</span></div>`;
+  }
+  return h + '</section></div>';
 }
 const noteOf = e => (e.note || '').trim();
 function entryBlocks(ses){          // read-only exercise list for one day
@@ -455,18 +514,26 @@ function logView(){
         <button class="round sm" data-act="wk" data-d="1" aria-label="Later week">+</button></div>
         <span>${inWeek.length} of 5 workouts</span></div>
       <div class="slots" role="group" aria-label="Workout">${TYPES.map(t => `<button data-act="type" data-t="${t}" aria-pressed="${type === t}" class="${doneTypes.has(t) ? 'done' : ''}" aria-label="${t}${doneTypes.has(t) ? ', done this week' : ''}">${t}</button>`).join('')}</div>
+      <div class="lockrow">
+        <span class="lk">Locker</span>
+        <div class="seg lockseg" role="group" aria-label="Locker side">${['Left','Right'].map(sd => `<button data-act="locker-side" data-s="${sd}" aria-pressed="${!!(ses && ses.locker && ses.locker.side === sd)}">${sd}</button>`).join('')}</div>
+        <input class="locknum" type="text" inputmode="numeric" autocomplete="off" data-locker value="${esc((ses && ses.locker && ses.locker.num) || '')}" placeholder="No." aria-label="Locker number">
+        <button class="planbtn" data-act="plan">Plan</button>
+      </div>
     </section>`;
   if (!entries.length){
     h += `<div class="empty"><strong>Nothing logged ${isToday ? 'yet today' : 'on this day'}</strong>${type ? 'Add your first exercise, or start from an earlier ' + type + ' day.' : 'Pick the workout above, then add your first exercise.'}</div>
           <button class="primary" data-act="add-ex">Add exercise</button>`;
+    if (type) h += `<button class="repeat" data-act="load-plan"><b>Use the ${type} plan</b><span>${esc(PLAN[type].items.map(it => exName(it[0])).join(', '))}</span></button>`;
     if (type) for (const pk of daysOfType(type, k).slice(0, 2))
       h += `<button class="repeat" data-act="repeat" data-k="${pk}"><b>Use the ${type} day from ${shortDate(pk)}</b><span>${esc(S.sessions[pk].entries.filter(e => valid(e.sets).length).map(e => exName(e.exId)).join(', '))}</span></button>`;
     return h;
   }
   entries.forEach((e, i) => {
-    const prev = history(e.exId).filter(x => x.key < k).pop();
+    const prev = history(e.exId).filter(x => x.key < k).pop(), target = planItem(type, e.exId);
     h += `<section class="card entry" data-i="${i}">
       <div class="entry-head"><h3>${esc(exName(e.exId))}</h3>${deltaBadge(e, prev)}</div>
+      ${target ? `<p class="target">Plan: ${PLAN_SETS} sets of ${target[1]} reps</p>` : ''}
       <p class="last">${prev ? `Last time, ${shortDate(prev.key)}: ${esc(summary(prev.sets, e.exId).join(', then '))}${prev.note ? `<br>“${esc(prev.note)}”` : ''}` : 'First time logging this one'}</p>
       <div class="sets">${e.sets.map((s, j) => `
         <div class="set" data-s="${j}">
@@ -489,12 +556,12 @@ function logView(){
 function deltaBadge(e, prev){        // "+2 kg" when today's heaviest set beats last time
   if (!prev) return '';
   const top = sets => Math.max(0, ...valid(sets).map(x => x.w || 0)), a = top(e.sets), b = top(prev.sets);
-  if (!a || !b || a === b) return '';
+  if (!a || !b || a <= b) return '';   // only show gains: a day in progress starts at the lighter first set
   const d = Math.round((a - b) * 100) / 100;
   return `<span class="delta${d < 0 ? ' down' : ''}">${d > 0 ? '+' : '−'}${show(Math.abs(d))} ${S.unit}</span>`;
 }
 function session(k){ return S.sessions[k] || (S.sessions[k] = {entries:[], week:suggestWeek(k)}); }
-function tidy(k){ const x = S.sessions[k]; if (x && !x.entries.length && !x.type && !noteOf(x)) delete S.sessions[k]; }
+function tidy(k){ const x = S.sessions[k]; if (x && !x.entries.length && !x.type && !noteOf(x) && !lockerText(x)) delete S.sessions[k]; }
 function addExercise(exId){
   const ses = session(ui.date);
   let i = ses.entries.findIndex(e => e.exId === exId);
@@ -684,10 +751,11 @@ function openSheet(s){ ui.sheet = s; renderSheet(); sheetEl.classList.add('open'
 function closeSheet(){ ui.sheet = null; sheetEl.classList.remove('open'); sheetEl.innerHTML = ''; document.body.style.overflow = ''; }
 function renderSheet(){
   const s = ui.sheet; if (!s) return;
-  const title = s.type === 'settings' ? 'Settings' : s.mode === 'prog' ? 'Show progress for' : 'Add exercise';
+  const title = s.type === 'settings' ? 'Settings' : s.type === 'plan' ? 'Training plan' : s.mode === 'prog' ? 'Show progress for' : 'Add exercise';
   let body = '';
   if (s.type === 'picker')
     body = `<input class="search" type="search" placeholder="${s.mode === 'prog' ? 'Search your exercises' : 'Search or type a new exercise'}" autocomplete="off" autocorrect="off" aria-label="Search exercises"><div id="picklist">${pickList()}</div>`;
+  else if (s.type === 'plan') body = planBody();
   else {
     const days = Object.keys(S.sessions).filter(hasWorkout).sort();
     body = `<div class="settings">
@@ -704,8 +772,8 @@ function renderSheet(){
     </div>`;
   }
   sheetEl.innerHTML = `<div class="scrim" data-act="close"></div>
-    <div class="panel${s.type === 'picker' ? ' tall' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
-      <div class="phead"><h2>${title}</h2><button class="link" data-act="close">${s.type === 'settings' ? 'Done' : 'Cancel'}</button></div>
+    <div class="panel${s.type === 'picker' ? ' tall' : s.type === 'plan' ? ' full' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
+      <div class="phead"><h2>${title}</h2><button class="link" data-act="close">${s.type === 'picker' ? 'Cancel' : 'Done'}</button></div>
       <div class="pbody">${body}</div>
     </div>`;
 }
@@ -760,6 +828,7 @@ document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.
 
 view.addEventListener('input', e => {
   const inp = e.target;
+  if ('locker' in inp.dataset){ const ses = session(ui.date); ses.locker = Object.assign({}, ses.locker, {num: inp.value.trim()}); tidy(ui.date); save(); return; }
   if ('daynote' in inp.dataset){ session(ui.date).note = inp.value; grow(inp); save(); return; }
   if ('note' in inp.dataset){ S.sessions[ui.date].entries[+inp.closest('.entry').dataset.i].note = inp.value; grow(inp); save(); return; }
   if (!inp.dataset.f) return;
@@ -831,6 +900,27 @@ function onAct(e){
     case 'range': ui.range = +b.dataset.n; render(); break;
     case 'metric': ui.metric = b.dataset.m; render(); break;
     case 'close': closeSheet(); break;
+    case 'plan': {
+      const ses = S.sessions[ui.date];
+      openSheet({type:'plan'});
+      const card = ses && ses.type && sheetEl.querySelector(`[data-plan="${ses.type}"]`);
+      if (card) card.scrollIntoView({block:'start'});
+      break;
+    }
+    case 'locker-side': {
+      const ses = session(ui.date), sd = b.dataset.s, cur = ses.locker || {};
+      ses.locker = Object.assign({}, cur, {side: cur.side === sd ? null : sd});
+      tidy(ui.date); save(); render(); break;
+    }
+    case 'load-plan': {
+      const ses = session(ui.date);
+      for (const it of (PLAN[ses.type] || {items:[]}).items){
+        if (ses.entries.some(x => x.exId === it[0])) continue;
+        const prev = history(it[0]).filter(x => x.key < ui.date).pop();
+        ses.entries.push({exId:it[0], sets:[prev ? {w:prev.sets[0].w, r:prev.sets[0].r} : {w:null, r:null}]});
+      }
+      save(); render(); break;
+    }
     case 'choose':
       if (ui.sheet.mode === 'prog'){ ui.ex = b.dataset.id; closeSheet(); render(); } else addExercise(b.dataset.id);
       break;
