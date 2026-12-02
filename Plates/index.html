@@ -291,6 +291,9 @@ nav.tabs button[aria-current="page"]{color:var(--accent); font-weight:700}
 .list button:active{background:var(--field)}
 .chips button{font:600 15px var(--display)}
 #view{padding-top:calc(env(safe-area-inset-top) + 18px)}
+textarea.daynote{margin:0 0 12px; border-radius:18px; padding:14px 16px; background:var(--surface)}
+/* solid strip behind the iPhone clock and battery, so scrolled content never shows through them */
+body::before{content:""; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--bg); z-index:6}
 .entry-head h3{flex:1; min-width:0}
 .grip{flex:none; width:44px; height:44px; margin:-10px -10px -10px 0; display:grid; place-items:center; color:var(--muted); touch-action:none; -webkit-touch-callout:none; cursor:grab}
 .grip svg{width:20px; height:20px}
@@ -530,7 +533,8 @@ function logView(){
         <input class="locknum" type="text" inputmode="numeric" autocomplete="off" data-locker value="${esc((ses && ses.locker && ses.locker.num) || '')}" placeholder="No." aria-label="Locker number">
         <button class="planbtn" data-act="plan">Plan</button>
       </div>
-    </section>`;
+    </section>
+    <textarea class="note daynote" data-daynote rows="1" placeholder="Notes for the whole workout" aria-label="Notes for the whole workout">${esc((ses && ses.note) || '')}</textarea>`;
   if (!entries.length){
     h += `<div class="empty"><strong>Nothing logged ${isToday ? 'yet today' : 'on this day'}</strong>${type ? 'Add your first exercise, or start from an earlier ' + type + ' day.' : 'Pick the workout above, then add your first exercise.'}</div>
           <button class="primary" data-act="add-ex">Add exercise</button>`;
@@ -559,8 +563,7 @@ function logView(){
       <button class="remove" data-act="rm-entry">Remove exercise</button>
     </section>`;
   });
-  h += `<button class="primary addex" data-act="add-ex">Add exercise</button>
-        <textarea class="note daynote" data-daynote rows="1" placeholder="Notes for the whole workout" aria-label="Notes for the whole workout">${esc(ses.note || '')}</textarea>`;
+  h += `<button class="primary addex" data-act="add-ex">Add exercise</button>`;
   return h;
 }
 function deltaBadge(e, prev){        // "+2 kg" when today's heaviest set beats last time
@@ -908,7 +911,7 @@ document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.
 view.addEventListener('input', e => {
   const inp = e.target;
   if ('locker' in inp.dataset){ const ses = session(ui.date); ses.locker = Object.assign({}, ses.locker, {num: inp.value.trim()}); tidy(ui.date); save(); return; }
-  if ('daynote' in inp.dataset){ session(ui.date).note = inp.value; grow(inp); save(); return; }
+  if ('daynote' in inp.dataset){ session(ui.date).note = inp.value; grow(inp); tidy(ui.date); save(); return; }
   if ('note' in inp.dataset){ S.sessions[ui.date].entries[+inp.closest('.entry').dataset.i].note = inp.value; grow(inp); save(); return; }
   if (!inp.dataset.f) return;
   const i = +inp.closest('.entry').dataset.i, j = +inp.closest('.set').dataset.s;
