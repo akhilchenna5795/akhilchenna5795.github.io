@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Decoder">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<title>Dutch Decoder</title>
+<style>
+/* "Tulip" look: white ground, one colour block per letter type, black pills. */
+:root{
+  --ink:#1B1B1F; --dim:#5C5C66; --soft:#F4F4F6; --line:#ECECF0; --bg:#FFFFFF;
+  --sun:#FFD84D; --bad:#B3261E; --ok:#1F7A3D;
+  --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;padding:var(--safe-t) 0 calc(var(--safe-b) + 84px)}
+body::before{content:"";position:fixed;inset:0 0 auto 0;height:var(--safe-t);background:var(--bg);z-index:30}
+section{padding:0 20px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:22px 0 2px;line-height:1.15}
+h2{font-size:17px;font-weight:800;margin:26px 0 10px}
+.sub{color:var(--dim);margin:0 0 18px;font-size:15px;font-weight:500}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;padding:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:0 20px;border-radius:999px;background:var(--soft);font-weight:700;font-size:15px}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.line{background:#fff;border:2px solid var(--ink)}
+.btn.small{width:auto;min-height:44px;padding:0 16px;font-size:14px}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+input[type=text],input[type=password],input[type=search],input:not([type]),textarea{background:var(--soft);border:2px solid transparent;border-radius:18px;padding:13px 16px;width:100%;outline:0}
+input:focus,textarea:focus{border-color:var(--ink)}
+textarea{min-height:96px;resize:vertical;display:block}
+label{display:block;font-size:14px;font-weight:700;margin:16px 2px 6px}
+.hidden{display:none!important}
+.tile{background:var(--soft);border-radius:22px;padding:14px 16px}
+.note{font-size:13px;color:var(--dim);margin:10px 2px 0}
+.warn{background:#FDE7E4;color:#7A1810;border-radius:18px;padding:12px 16px;font-size:14px;font-weight:600}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* tabs */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 8px calc(var(--safe-b) + 8px);z-index:20}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;font-size:11px;font-weight:700;color:var(--dim)}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--ink)}
+nav button.on svg .f{fill:var(--sun)}
+
+/* capture */
+.drop{background:var(--sun);border-radius:30px;padding:34px 20px;text-align:center;font-weight:600;color:#4A3D00}
+.drop svg{width:52px;height:52px;color:var(--ink);margin-bottom:8px}
+.drop b{display:block;color:var(--ink);font-size:19px;font-weight:800;margin-bottom:2px}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding:4px 0}
+.thumb{position:relative;flex:0 0 96px;height:128px;border-radius:18px;overflow:hidden;background:var(--soft)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:16px;line-height:28px;font-weight:700}
+.thumb .n{position:absolute;left:8px;bottom:6px;font-size:12px;font-weight:800;background:#fff;border-radius:999px;padding:1px 8px}
+.working{display:flex;align-items:center;gap:12px;font-weight:700}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(27,27,31,.18);border-top-color:var(--ink);animation:sp .9s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* letter detail */
+#tab-detail{padding:0}
+.hero{margin:8px;border-radius:30px;padding:16px 20px 20px}
+.hero-top{display:flex;align-items:center;justify-content:space-between}
+.round{width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.pill{font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;background:var(--ink);color:#fff}
+.pill.quiet{background:#fff;color:var(--ink)}
+.hero .from{font-size:13px;font-weight:700;margin-top:14px}
+.hero h1{font-size:27px;margin:4px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.stat{background:#fff;border-radius:20px;padding:12px 14px;min-width:0}
+.stat .k{font-size:12px;font-weight:600;color:var(--dim)}
+.stat .v{font-size:23px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.stat.wide{grid-column:1/-1}
+.body{padding:16px 20px 0}
+.body p.sum{margin:0;font-size:15.5px;line-height:1.6}
+.step{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;margin-bottom:8px}
+.step .num{flex:0 0 28px;height:28px;border-radius:50%;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.copyg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.copyt{text-align:left;background:var(--soft);border-radius:18px;padding:12px 14px;min-width:0;min-height:44px}
+.copyt .k{display:block;font-size:12px;font-weight:600;color:var(--dim)}
+.copyt .v{display:block;font-size:14px;font-weight:700;margin-top:2px;word-break:break-word}
+.copyt.wide{grid-column:1/-1}
+.seg{display:flex;background:var(--soft);border-radius:999px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;min-height:40px;border-radius:999px;font-size:14px;font-weight:700;color:var(--dim)}
+.seg button.on{background:var(--ink);color:#fff}
+.pre{white-space:pre-wrap;font-size:15px;line-height:1.55}
+dl{margin:0}
+dt{font-weight:700;font-size:15px;margin-top:10px}
+dt:first-child{margin-top:0}
+dd{margin:1px 0 0;color:var(--dim);font-size:14px}
+.photos img{width:100%;border-radius:22px;margin-bottom:8px;display:block}
+.q{align-self:flex-end;max-width:86%;background:var(--ink);color:#fff;border-radius:20px 20px 6px 20px;padding:10px 14px;font-size:15px;font-weight:600}
+.a{align-self:flex-start;max-width:94%;background:var(--soft);border-radius:20px 20px 20px 6px;padding:12px 14px}
+.chat{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{background:#fff;border:2px solid var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font-size:13px;font-weight:700}
+.askrow{display:flex;gap:8px;align-items:flex-end}
+.askrow textarea{min-height:52px;height:52px;border-radius:26px;resize:none;padding:13px 18px}
+.askrow button{flex:0 0 52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center}
+.th{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 0;min-height:44px}
+.th .dot{flex:0 0 12px;height:12px;border-radius:50%;border:3px solid var(--ink)}
+.th.cur .dot{background:var(--ink)}
+.th .t{font-weight:700;font-size:15px}
+.th .m{font-size:13px;color:var(--dim)}
+
+/* letters list */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{display:flex;flex-direction:column;text-align:left;border-radius:26px;padding:16px;min-height:172px;min-width:0}
+.grid2 .card:only-child{grid-column:1/-1;min-height:140px}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.card .cat{font-size:12px;font-weight:700}
+.card .days{background:var(--ink);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.card .t{font-size:16px;font-weight:800;line-height:1.2;margin-top:auto;padding-top:18px}
+.card .s{font-size:13px;font-weight:600;margin-top:4px}
+.card .amt{font-size:19px;font-weight:800;margin-top:4px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--soft);border-radius:22px;padding:12px 14px;margin-bottom:8px}
+.badge{flex:0 0 40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.badge svg{width:20px;height:20px}
+.item .grow{flex:1;min-width:0}
+.item .t{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.item .m{font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.item .d{font-size:13px;color:var(--dim);font-weight:600;white-space:nowrap}
+.empty{color:var(--dim);text-align:center;padding:36px 10px;font-weight:600}
+
+/* words */
+.word{padding:14px 0;border-bottom:1px solid var(--line)}
+.word .w{font-size:17px;font-weight:800}
+.word .mean{font-size:15px}
+.word .src{font-size:12px;color:var(--dim);font-weight:600;margin-top:2px}
+
+/* bottom sheet */
+#shade{position:fixed;inset:0;background:rgba(27,27,31,.45);z-index:40}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#fff;border-radius:30px 30px 0 0;padding:22px 20px calc(var(--safe-b) + 20px);max-height:88vh;overflow-y:auto}
+#sheet h3{font-size:21px;font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+#sheet .btn{margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- ===== Decode ===== -->
+<section id="tab-decode">
+  <h1>Dutch Decoder</h1>
+  <p class="sub">Photograph a letter. Get it in plain English.</p>
+
+  <div id="needKey" class="tile hidden" style="margin-bottom:12px">
+    <b>Add your Claude API key first.</b>
+    <p class="note" style="margin:4px 0 12px">It stays on this phone. Get one at console.anthropic.com.</p>
+    <button class="btn primary" onclick="go('settings')">Open Settings</button>
+  </div>
+
+  <div id="capture">
+    <div id="dropEmpty" class="drop">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>
+      <b>One photo per page</b>Flat, well lit, whole page in frame.
+    </div>
+    <div id="thumbs" class="thumbs hidden"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" onclick="$('#camIn').click()">Take photo</button>
+      <button class="btn" onclick="$('#libIn').click()">Choose files</button>
+    </div>
+    <input id="camIn" type="file" accept="image/*" capture="environment" class="hidden">
+    <input id="libIn" type="file" accept="image/*,application/pdf" multiple class="hidden">
+    <button id="decodeBtn" class="btn primary" style="margin-top:10px" disabled onclick="decode()">Decode letter</button>
+  </div>
+
+  <div id="busy" class="tile hidden">
+    <div class="working"><div class="spin"></div><div id="busyText">Reading the letter…</div></div>
+    <p class="note">Usually 15–40 seconds. Keep the app open.</p>
+  </div>
+  <div id="err" class="warn hidden" style="margin-top:12px"></div>
+</section>
+
+<!-- ===== Letters ===== -->
+<section id="tab-letters" class="hidden">
+  <h1>Letters</h1>
+  <p class="sub" id="lettersSub"></p>
+  <input id="search" type="search" placeholder="Search sender, topic, words" oninput="renderList()" aria-label="Search letters">
+  <div id="todo"></div>
+  <div id="list"></div>
+</section>
+
+<!-- ===== Words ===== -->
+<section id="tab-words" class="hidden">
+  <h1>Words</h1>
+  <p class="sub" id="wordsSub"></p>
+  <input id="wsearch" type="search" placeholder="Search Dutch or English" oninput="renderWords()" aria-label="Search words">
+  <div id="words"></div>
+</section>
+
+<!-- ===== Letter detail ===== -->
+<section id="tab-detail" class="hidden"><div id="detail"></div></section>
+
+<!-- ===== Settings ===== -->
+<section id="tab-settings" class="hidden">
+  <h1>Settings</h1>
+  <label for="keyIn" style="margin-top:14px">Claude API key</label>
+  <input id="keyIn" type="password" autocomplete="off" placeholder="sk-ant-…">
+  <p class="note">Stored only in this browser. Decoding a letter, each follow-up question and each draft is one request to the Claude API, billed to this key (a few cents each).</p>
+  <label for="nameIn">Your name (for drafted replies)</label>
+  <input id="nameIn" autocomplete="name" placeholder="Optional">
+  <label for="addrIn">Your address (for drafted replies)</label>
+  <input id="addrIn" placeholder="Optional, e.g. Street 1, 2281 AB Rijswijk">
+  <button class="btn primary" style="margin-top:18px" onclick="saveSettings()">Save</button>
+  <p id="savedMsg" class="note hidden" style="color:var(--ok);font-weight:700">Saved.</p>
+  <h2>Your data</h2>
+  <p class="sub" style="margin-bottom:12px">Letters and photos live only on this phone. Back them up before clearing Safari data or removing the app.</p>
+  <div class="row">
+    <button class="btn" onclick="exportAll()">Export backup</button>
+    <button class="btn" onclick="$('#impIn').click()">Restore backup</button>
+  </div>
+  <input id="impIn" type="file" accept="application/json,.json" class="hidden">
+  <p class="note" id="usage"></p>
+  <p class="note" style="margin-top:22px">Treat this as a translator, not an authority. Check amounts and IBANs against the original before paying. Drafted objections are a starting point, not legal advice.</p>
+</section>
+
+<div id="shade" class="hidden" onclick="if(!sheetLocked)closeSheet()"></div>
+<div id="sheet" class="hidden" role="dialog" aria-modal="true"></div>
+
+<nav>
+  <button id="nav-decode" class="on" onclick="go('decode')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4" fill="#fff"/></svg>Decode</button>
+  <button id="nav-letters" onclick="go('letters')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="f" x="3" y="5" width="18" height="14" rx="3"/><path d="m3 8 9 6 9-6"/></svg>Letters</button>
+  <button id="nav-words" onclick="go('words')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="f" d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z"/><path d="M9 9h6M9 13h4"/></svg>Words</button>
+  <button id="nav-settings" onclick="go('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle class="f" cx="16" cy="6" r="2"/><circle class="f" cx="10" cy="12" r="2"/><circle class="f" cx="18" cy="18" r="2"/></svg>Settings</button>
+</nav>
+
+<script>
+/* ================= basics ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SETTINGS_KEY = 'decoder.settings.v1';
+const MODEL = 'claude-opus-5-5';
+const PRICE_IN = 4 / 1e6, PRICE_OUT = 20 / 1e6;   // USD per token, claude-opus-5-5
+const settings = Object.assign({key:'', name:'', addr:''}, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'));
+const TABS = ['decode','letters','words','settings'];
+
+let current = 'decode', detailBack = 'letters';
+function go(tab){
+  for (const t of [...TABS, 'detail']) $('#tab-'+t).classList.toggle('hidden', t !== tab);
+  for (const t of TABS) $('#nav-'+t).classList.toggle('on', t === tab || (tab === 'detail' && t === detailBack));
+  current = tab;
+  if (tab === 'letters') renderList();
+  if (tab === 'words') renderWords();
+  if (tab === 'settings') fillSettings();
+  if (tab === 'decode') $('#needKey').classList.toggle('hidden', !!settings.key);
+  window.scrollTo(0,0);
+}
+
+/* ================= categories ================= */
+const CAT = {
+  tax:{l:'Tax', bg:'#FFD84D', ink:'#4A3D00', p:'M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6'},
+  municipality:{l:'Municipality', bg:'#BFD7FF', ink:'#12305F', p:'M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6z'},
+  government_other:{l:'Government', bg:'#BFD7FF', ink:'#12305F', p:'M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6z'},
+  health_insurance:{l:'Health insurance', bg:'#FFC9DD', ink:'#5C1230', p:'M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z'},
+  healthcare:{l:'Healthcare', bg:'#FFC9DD', ink:'#5C1230', p:'M12 20s-7-4.4-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.6 12 20 12 20z'},
+  insurance:{l:'Insurance', bg:'#D5E8A8', ink:'#2F3F08', p:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z'},
+  education_duo:{l:'DUO / education', bg:'#C6F0CF', ink:'#12401F', p:'m2 9 10-5 10 5-10 5L2 9zM6 11.5V16c2 2 10 2 12 0v-4.5'},
+  housing:{l:'Housing', bg:'#FFD0B0', ink:'#5A2A08', p:'M4 11l8-7 8 7v9H4zM10 20v-6h4v6'},
+  energy_utilities:{l:'Energy & utilities', bg:'#DCCBFF', ink:'#2F1A66', p:'M13 3 5 13h6l-1 8 8-10h-6l1-8z'},
+  bank:{l:'Bank', bg:'#BDEDE6', ink:'#0C403A', p:'M3 7h18v11H3zM3 11h18M7 15h3'},
+  employer:{l:'Employer', bg:'#CFE3F2', ink:'#143A55', p:'M4 8h16v11H4zM9 8V5h6v3'},
+  fine:{l:'Fine', bg:'#FFB8B0', ink:'#5C120C', p:'M12 4l9 16H3L12 4zM12 10v4M12 17v.5'},
+  commercial:{l:'Company', bg:'#E6E6EA', ink:'#33333A', p:'M4 8l8-4 8 4v8l-8 4-8-4V8zM4 8l8 4 8-4M12 12v8'},
+  other:{l:'Other', bg:'#E6E6EA', ink:'#33333A', p:'M3 6h18v12H3zM3 8l9 6 9-6'}
+};
+const cat = c => CAT[c] || CAT.other;
+const icon = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
+
+/* ================= storage (IndexedDB: letters + photos) ================= */
+let dbP;
+function db(){
+  return dbP ||= new Promise((res, rej) => {
+    const r = indexedDB.open('decoder', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('letters', {keyPath:'id'});
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function store(mode){ return (await db()).transaction('letters', mode).objectStore('letters'); }
+const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function putLetter(l){ return req((await store('readwrite')).put(l)); }
+async function getLetter(id){ return req((await store('readonly')).get(id)); }
+async function allLetters(){ return (await req((await store('readonly')).getAll())).sort((a,b) => b.created - a.created); }
+async function delLetter(id){ return req((await store('readwrite')).delete(id)); }
+
+/* ================= capture ================= */
+let pages = [];   // {kind:'image'|'pdf', data: base64 (no prefix), media, preview}
+$('#camIn').onchange = e => addFiles(e.target.files);
+$('#libIn').onchange = e => addFiles(e.target.files);
+
+async function addFiles(files){
+  hideErr();
+  for (const f of files) {
+    try {
+      if (f.type === 'application/pdf') pages.push({kind:'pdf', media:'application/pdf', data: await fileToB64(f), preview:null, name:f.name});
+      else pages.push(await shrinkImage(f));
+    } catch (e) { showErr('Could not read ' + f.name + ': ' + e.message); }
+  }
+  $('#camIn').value = ''; $('#libIn').value = '';
+  renderThumbs();
+}
+function fileToB64(f){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(f); });
+}
+// Phone photos are 3–12 MB; Claude reads text fine at ~1600 px on the long side.
+async function shrinkImage(file){
+  const bmp = await createImageBitmap(file, {imageOrientation:'from-image'}).catch(() => null);
+  const src = bmp || await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('not an image')); i.src = URL.createObjectURL(file); });
+  const w = src.width, h = src.height, s = Math.min(1, 1600 / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.round(w*s); c.height = Math.round(h*s);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', 0.85);
+  return {kind:'image', media:'image/jpeg', data:url.split(',')[1], preview:url};
+}
+function renderThumbs(){
+  const t = $('#thumbs');
+  t.innerHTML = pages.map((p,i) => `<div class="thumb">${p.preview ? `<img src="${p.preview}" alt="Page ${i+1}">` : `<div style="padding:36px 8px;text-align:center;font-size:12px;font-weight:700">PDF<br>${esc(p.name||'')}</div>`}<button class="x" onclick="pages.splice(${i},1);renderThumbs()" aria-label="Remove page ${i+1}">×</button><span class="n">${i+1}</span></div>`).join('');
+  t.classList.toggle('hidden', !pages.length);
+  $('#dropEmpty').classList.toggle('hidden', !!pages.length);
+  $('#decodeBtn').disabled = !pages.length;
+  $('#decodeBtn').textContent = pages.length > 1 ? `Decode ${pages.length}-page letter` : 'Decode letter';
+}
+
+/* ================= Claude ================= */
+const nullable = t => ({anyOf:[{type:t},{type:'null'}]});
+const SCHEMA = {
+  type:'object', additionalProperties:false,
+  required:['is_letter','sender','category','title','summary','letter_date','action_required','action_steps','deadline','deadline_meaning','amount_eur','amount_direction','payment','reply_needed','reply_draft_nl','reply_draft_en','key_dates','terms','reference_numbers','related_letter_ids','relation_note','duplicate_of_id','confidence','confidence_note'],
+  properties:{
+    is_letter:{type:'boolean'},
+    sender:{type:'string'},
+    category:{type:'string', enum:['tax','municipality','health_insurance','insurance','education_duo','housing','energy_utilities','bank','employer','government_other','healthcare','fine','commercial','other']},
+    title:{type:'string'},
+    summary:{type:'string'},
+    letter_date:nullable('string'),
+    action_required:{type:'boolean'},
+    action_steps:{type:'array', items:{type:'string'}},
+    deadline:nullable('string'),
+    deadline_meaning:nullable('string'),
+    amount_eur:nullable('number'),
+    amount_direction:{type:'string', enum:['you_pay','you_receive','information_only','none']},
+    payment:{anyOf:[{type:'null'},{type:'object', additionalProperties:false, required:['iban','recipient','reference','method'], properties:{iban:nullable('string'), recipient:nullable('string'), reference:nullable('string'), method:nullable('string')}}]},
+    reply_needed:{type:'boolean'},
+    reply_draft_nl:nullable('string'),
+    reply_draft_en:nullable('string'),
+    key_dates:{type:'array', items:{type:'object', additionalProperties:false, required:['date','what'], properties:{date:{type:'string'}, what:{type:'string'}}}},
+    terms:{type:'array', items:{type:'object', additionalProperties:false, required:['term','meaning'], properties:{term:{type:'string'}, meaning:{type:'string'}}}},
+    reference_numbers:{type:'array', items:{type:'object', additionalProperties:false, required:['label','value'], properties:{label:{type:'string'}, value:{type:'string'}}}},
+    related_letter_ids:{type:'array', items:{type:'string'}},
+    relation_note:nullable('string'),
+    duplicate_of_id:nullable('string'),
+    confidence:{type:'string', enum:['high','medium','low']},
+    confidence_note:nullable('string')
+  }
+};
+const HELP_SCHEMA = {
+  type:'object', additionalProperties:false, required:['applicable','note','text_nl','text_en','phone'],
+  properties:{applicable:{type:'boolean'}, note:{type:'string'}, text_nl:{type:'string'}, text_en:{type:'string'}, phone:nullable('string')}
+};
+
+function persona(){
+  const today = new Date().toISOString().slice(0,10);
+  return `You help an international student who lives in the Netherlands and reads English, not Dutch. They send you photos of letters from Dutch organisations: Belastingdienst, the gemeente, health insurers, DUO, the landlord, energy companies, banks, CJIB and so on. Read the Dutch directly from the images. Today is ${today}.${settings.name ? ` Their name is "${settings.name}".` : ''}${settings.addr ? ` Their address is "${settings.addr}".` : ''}
+
+Privacy: never write out a BSN (burgerservicenummer) anywhere in your answer; write "BSN ***" instead. Copy IBANs, references and amounts exactly; never invent them.`;
+}
+
+function decodePrompt(){
+  return persona() + `
+
+Explain the letter in plain English by filling every field of the JSON schema:
+- is_letter: false if the images are not a letter or official document (then keep the other fields minimal).
+- sender: the organisation's name as written (e.g. "Belastingdienst", "Gemeente Rijswijk").
+- title: what the letter is, in at most 8 English words, e.g. "Provisional tax assessment 2027" or "Parking fine".
+- summary: 2–4 plain English sentences. Say what happened and what it means for them. Name Dutch terms in English, putting the Dutch term in brackets on first use.
+- action_steps: concrete things they must do, in order, imperative mood. Empty if nothing is required.
+- deadline: the single most important date they must act by, as YYYY-MM-DD. If the letter states a period ("within 6 weeks of the date of this letter"), compute the date from the letter date. Null if none.
+- deadline_meaning: what happens by that date in at most 5 words, e.g. "Pay €184" or "Last day to object".
+- amount_eur: the main amount, as a positive number. amount_direction says whether they pay it, receive it, or it is information only.
+- payment: IBAN, recipient name, payment reference (betalingskenmerk) and method (e.g. "bank transfer", "automatic debit already arranged") exactly as printed. Null if nothing to pay.
+- reply_needed: true only if they must write, call, or submit something. If so, reply_draft_nl is a short, polite reply in Dutch they could send, signed with their name if you know it or a [NAME] placeholder, and reply_draft_en is its English translation. Otherwise both null.
+- key_dates: other dates worth knowing (payment instalments, appointment, objection period), YYYY-MM-DD.
+- terms: up to 6 Dutch words or phrases from the letter that are worth learning (e.g. beschikking, voorlopige aanslag, machtigingskenmerk) with short English meanings.
+- reference_numbers: dossier, invoice, customer or case numbers with their labels, as printed. Never include a BSN here.
+- related_letter_ids: the user message lists letters already in the app. Return the ids of those that belong to the same matter as this letter: the same case, invoice, decision or debt, for example the original bill that this reminder chases, or the decision this payment follows. Match on sender plus reference numbers, amounts, subject and dates. The same sender alone is not enough. Empty if none.
+- relation_note: if you returned any ids, one English sentence on how this letter relates to them, e.g. "This is the reminder for the tax bill of 3 November." Otherwise null.
+- duplicate_of_id: if one of the listed letters is this very same document photographed or uploaded again (same sender, letter date, reference and amount), its id. Otherwise null. Do not also list that id in related_letter_ids, and do not describe it in relation_note.
+- confidence: low if photos are blurry, pages seem missing, or you had to guess an amount or date; say why in confidence_note.
+
+If a value is not on the letter, use null.`;
+}
+
+async function api(body){
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{
+      'content-type':'application/json',
+      'x-api-key': settings.key,
+      'anthropic-version':'2026-10-21',
+      'anthropic-beta':'server-side-fallback-2026-07-01',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body: JSON.stringify(Object.assign({model: MODEL, max_tokens: 16000, thinking:{type:'adaptive'}, fallbacks:'default'}, body))
+  }).catch(() => { throw new Error('No connection to the Claude API. Check your internet and try again.'); });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) {
+    const msg = j?.error?.message || r.statusText;
+    if (r.status === 401) throw new Error('The API key was rejected. Check it in Settings.');
+    if (r.status === 429) throw new Error('Rate limited by the Claude API. Wait a minute and try again.');
+    if (r.status >= 500) throw new Error('The Claude API is busy right now (' + r.status + '). Try again in a moment.');
+    throw new Error('Claude API error ' + r.status + ': ' + msg);
+  }
+  if (j.stop_reason === 'refusal') throw new Error('Claude declined this one. Try clearer photos or different wording.');
+  if (j.stop_reason === 'max_tokens') throw new Error('The answer was cut off. Try again, or use fewer pages.');
+  const u = j.usage || {};
+  return {
+    text: j.content.filter(b => b.type === 'text').map(b => b.text).join(''),
+    cost: ((u.input_tokens||0) + (u.cache_creation_input_tokens||0)) * PRICE_IN + (u.output_tokens||0) * PRICE_OUT,
+    model: j.model
+  };
+}
+function parseJson(text){
+  try { return JSON.parse(text); } catch { throw new Error('Claude returned something that was not readable. Try again.'); }
+}
+
+/* BSN is 9 digits; mask any stray 9-digit run in free text as a safety net. */
+const maskBsn = s => typeof s === 'string' ? s.replace(/(\bBSN[:\s]*)?\b\d{4}[ .]?\d{2}[ .]?\d{3}\b/gi, 'BSN ***') : s;
+function scrub(d){
+  for (const k of ['summary','title','deadline_meaning','reply_draft_nl','reply_draft_en','confidence_note','relation_note']) d[k] = maskBsn(d[k]);
+  d.action_steps = (d.action_steps||[]).map(maskBsn);
+  d.reference_numbers = (d.reference_numbers||[]).filter(r => !/bsn|burgerservice/i.test(r.label)).map(r => ({...r, value: maskBsn(r.value)}));
+  (d.key_dates||[]).forEach(k => k.what = maskBsn(k.what));
+  return d;
+}
+
+/* The letter's own pages, as content blocks, for any later request about it. */
+function letterBlocks(l){
+  const out = [];
+  for (const src of l.photos || []) { const m = /^data:([^;]+);base64,(.*)$/.exec(src); if (m) out.push({type:'image', source:{type:'base64', media_type:m[1], data:m[2]}}); }
+  for (const d of l.docs || []) out.push({type:'document', source:{type:'base64', media_type:d.media, data:d.data}});
+  return out;
+}
+const brief = l => { const d = l.result; return {id:l.id, sender:d.sender, title:d.title, letter_date:d.letter_date, decoded:new Date(l.created).toISOString().slice(0,10), amount_eur:d.amount_eur, deadline:d.deadline, reference_numbers:d.reference_numbers, payment_reference:d.payment?.reference || null}; };
+
+async function decode(){
+  if (!settings.key) { go('settings'); return; }
+  hideErr();
+  $('#capture').classList.add('hidden'); $('#busy').classList.remove('hidden');
+  const msgs = ['Reading the letter…','Working out what it wants…','Checking dates and amounts…','Almost there…'];
+  let mi = 0; $('#busyText').textContent = msgs[0];
+  const tick = setInterval(() => { mi = Math.min(mi+1, msgs.length-1); $('#busyText').textContent = msgs[mi]; }, 9000);
+  try {
+    const existing = (await allLetters()).slice(0, 60);
+    const content = pages.map(p => p.kind === 'pdf'
+      ? {type:'document', source:{type:'base64', media_type:'application/pdf', data:p.data}}
+      : {type:'image', source:{type:'base64', media_type:p.media, data:p.data}});
+    content.push({type:'text', text: (pages.length > 1 ? `These are the ${pages.length} pages of one letter, in order. Decode it.` : 'Decode this letter.')
+      + `\n\nLetters already in the app, for related_letter_ids (JSON):\n${JSON.stringify(existing.map(brief))}`});
+    const r = await api({system: decodePrompt(), output_config:{effort:'medium', format:{type:'json_schema', schema:SCHEMA}}, messages:[{role:'user', content}]});
+    const data = parseJson(r.text);
+    if (!data.is_letter) throw new Error("That doesn't look like a letter or document. Try another photo.");
+    const ids = new Set(existing.map(l => l.id));
+    const letter = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      created: Date.now(), done:false,
+      result: scrub(data), cost: r.cost, model: r.model,
+      related: (data.related_letter_ids || []).filter(id => ids.has(id) && id !== data.duplicate_of_id),
+      photos: pages.filter(p => p.preview).map(p => p.preview),
+      docs: pages.filter(p => p.kind === 'pdf').map(p => ({media:p.media, data:p.data, name:p.name})),
+      qa: [], help: {}
+    };
+    await putLetter(letter);
+    pages = []; renderThumbs();
+    detailBack = 'decode';
+    await showDetail(letter);
+    if (ids.has(data.duplicate_of_id)) dupSheet(letter, existing.find(l => l.id === data.duplicate_of_id));
+  } catch (e) {
+    showErr(e.message);
+  } finally {
+    clearInterval(tick);
+    $('#busy').classList.add('hidden'); $('#capture').classList.remove('hidden');
+  }
+}
+function showErr(m){ const e = $('#err'); e.textContent = m; e.classList.remove('hidden'); }
+function hideErr(){ $('#err').classList.add('hidden'); }
+
+/* ================= formatting ================= */
+const eur = n => '€' + Number(n).toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
+const isIso = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+function fmtDate(iso, short){
+  if (!isIso(iso)) return iso || '';
+  return new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', short ? {day:'numeric', month:'short'} : {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+}
+function daysLeft(iso){
+  if (!isIso(iso)) return null;
+  const d = new Date(iso + 'T00:00:00'), t = new Date(); t.setHours(0,0,0,0);
+  return Math.round((d - t) / 864e5);
+}
+function dueLabel(iso){
+  const n = daysLeft(iso); if (n === null) return '';
+  return n < 0 ? `${-n} day${n===-1?'':'s'} late` : n === 0 ? 'today' : n === 1 ? 'tomorrow' : `${n} days`;
+}
+
+/* ================= threads (linked letters) ================= */
+function threadOf(l, all){
+  const ids = new Set([l.id]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const x of all) {
+      if (ids.has(x.id)) continue;
+      if ((x.related||[]).some(id => ids.has(id)) || all.some(m => ids.has(m.id) && (m.related||[]).includes(x.id))) { ids.add(x.id); grew = true; }
+    }
+  }
+  const when = x => isIso(x.result.letter_date) ? new Date(x.result.letter_date).getTime() : x.created;
+  return all.filter(x => ids.has(x.id)).sort((a,b) => when(a) - when(b));
+}
+async function unlinkQuiet(id){ for (const x of await allLetters()) if (x.id !== id && (x.related||[]).includes(id)) { x.related = x.related.filter(r => r !== id); await putLetter(x); } }
+async function unlink(id){
+  await unlinkQuiet(id);
+  const l = await getLetter(id); l.related = []; l.result.relation_note = null; await putLetter(l);
+  showDetail(l);
+}
+
+/* ================= duplicates ================= */
+function dupSheet(l, old){
+  const extras = [(old.qa||[]).length ? 'your questions' : '', Object.keys(old.help||{}).length ? 'drafts' : '', old.done ? 'the done mark' : ''].filter(Boolean);
+  openSheet(`<h3>You already have this letter</h3>
+    <p class="sub" style="margin-bottom:6px">It matches "${esc(old.result.title)}", decoded ${new Date(old.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}.</p>
+    <button class="btn primary" onclick="replaceDup('${l.id}','${old.id}')">Replace the older copy</button>
+    <button class="btn line" onclick="keepBoth('${l.id}','${old.id}')">Keep both</button>
+    <p class="note">Replacing keeps this new reading${extras.length ? ' and moves over ' + extras.join(', ').replace(/, ([^,]*)$/, ' and $1') : ''}, then deletes the older copy and its photos.</p>`, true);
+}
+async function replaceDup(newId, oldId){
+  const l = await getLetter(newId), old = await getLetter(oldId);
+  if (l && old) {
+    l.qa = [...(old.qa||[]), ...(l.qa||[])];
+    l.help = {...(old.help||{}), ...(l.help||{})};
+    l.done = !!old.done;
+    l.related = [...new Set([...(l.related||[]), ...(old.related||[])])].filter(id => id !== newId && id !== oldId);
+    await putLetter(l);
+    for (const x of await allLetters()) if (x.id !== newId && (x.related||[]).includes(oldId)) { x.related = [...new Set(x.related.map(r => r === oldId ? newId : r))]; await putLetter(x); }
+    await delLetter(oldId);
+  }
+  closeSheet(); if (l) showDetail(l);
+}
+async function keepBoth(newId, oldId){
+  const l = await getLetter(newId);
+  if (l && !(l.related||[]).includes(oldId)) { (l.related ||= []).push(oldId); l.result.relation_note ||= 'This is the same letter as an earlier copy.'; await putLetter(l); }
+  closeSheet(); if (l) showDetail(l);
+}
+
+/* ================= letter detail ================= */
+let replyLang = 'nl', helpLang = {objection:'nl', call:'nl'}, busyAsk = false;
+const HELP = {
+  objection:{title:'Objection letter (bezwaar)', btn:'Draft an objection', q:'Why do you disagree?', ph:'In English is fine. E.g. "I moved out in March, so this bill is not mine."', need:true},
+  call:{title:'Phone script', btn:'Phone script', q:'What do you want from the call?', ph:'Optional. E.g. "Ask for a payment plan."', need:false}
+};
+
+async function showDetail(l){
+  const before = JSON.stringify(l.result);
+  const d = scrub(l.result), p = d.payment, c = cat(d.category);   // re-scrub letters saved before a masking change
+  if (JSON.stringify(d) !== before) putLetter(l);
+  l.qa ||= []; l.help ||= {}; l.related ||= [];
+  window._cur = l;
+  const thread = threadOf(l, await allLetters());
+
+  const status = d.action_required ? (l.done ? '<span class="pill quiet">Done</span>' : '<span class="pill">Action needed</span>') : '<span class="pill quiet">No action needed</span>';
+  const stats = [];
+  if (d.amount_eur != null && d.amount_direction !== 'none') stats.push(`<div class="stat"><div class="k">${d.amount_direction==='you_pay'?'You pay':d.amount_direction==='you_receive'?'You receive':'Amount'}</div><div class="v">${eur(d.amount_eur)}</div></div>`);
+  if (d.deadline) stats.push(`<div class="stat"><div class="k">${esc(d.deadline_meaning && d.deadline_meaning.length <= 18 ? d.deadline_meaning : 'Deadline')} · ${esc(dueLabel(d.deadline))}</div><div class="v">${esc(fmtDate(d.deadline, true))}</div></div>`);
+  if (stats.length === 1) stats[0] = stats[0].replace('class="stat"', 'class="stat wide"');
+  const copyT = (k, v, wide) => `<button class="copyt${wide?' wide':''}" onclick="copyTile(this, ${esc(JSON.stringify(v))})"><span class="k">${esc(k)} · tap to copy</span><span class="v">${esc(v)}</span></button>`;
+
+  let h = `<div class="hero" style="background:${c.bg}">
+    <div class="hero-top"><button class="round" onclick="go(detailBack)" aria-label="Back">${icon('m15 5-7 7 7 7')}</button>${status}</div>
+    <div class="from" style="color:${c.ink}">${esc(c.l)} · ${esc(d.sender)}${d.letter_date ? ' · ' + esc(fmtDate(d.letter_date, true)) : ''}</div>
+    <h1>${esc(d.title)}</h1>
+    ${stats.length ? `<div class="stats">${stats.join('')}</div>` : ''}
+  </div><div class="body">
+  <p class="sum">${esc(d.summary)}</p>
+  ${d.confidence !== 'high' ? `<p class="note" style="background:#FFF3C4;color:#4A3D00;border-radius:16px;padding:10px 14px;font-weight:600">${esc(d.confidence[0].toUpperCase() + d.confidence.slice(1))} confidence. ${esc(d.confidence_note || '')}</p>` : ''}`;
+
+  if (d.action_steps?.length) h += `<h2>What to do</h2>` + d.action_steps.map((s,i) => `<div class="tile step"><span class="num" style="background:${c.bg}">${i+1}</span><span>${esc(s)}</span></div>`).join('');
+
+  const acts = [];
+  if (d.deadline) acts.push(`<button class="btn primary" onclick="calSheet()">Add to calendar</button>`);
+  if (d.action_required) acts.push(`<button class="btn line" onclick="toggleDone('${l.id}')">${l.done ? 'Mark not done' : 'Mark done'}</button>`);
+  if (acts.length) h += `<div class="row" style="margin-top:14px">${acts.join('')}</div>`;
+
+  if (p && (p.iban || p.reference)) h += `<h2>Payment</h2><div class="copyg">
+    ${p.iban ? copyT('IBAN', p.iban, true) : ''}
+    ${p.reference ? copyT('Reference', p.reference, true) : ''}
+    ${d.amount_eur != null ? copyT('Amount', Number(d.amount_eur).toFixed(2).replace('.', ',')) : ''}
+    ${p.recipient ? copyT('To', p.recipient) : ''}
+  </div><p class="note">${p.method ? esc(p.method[0].toUpperCase() + p.method.slice(1)) + '. ' : ''}Check these against the photo before paying.</p>`;
+
+  if (thread.length > 1) h += `<h2>Same matter</h2><div class="tile">
+    ${d.relation_note ? `<p style="margin:0 0 6px;font-size:15px">${esc(d.relation_note)}</p>` : ''}
+    ${thread.map(x => `<button class="th${x.id===l.id?' cur':''}" ${x.id===l.id?'disabled':`onclick="openLetter('${x.id}', true)"`}><span class="dot"></span><span><span class="t">${esc(x.result.title)}</span><br><span class="m">${esc(fmtDate(isIso(x.result.letter_date) ? x.result.letter_date : new Date(x.created).toISOString().slice(0,10)))}${x.id===l.id?' · this letter':''}</span></span></button>`).join('')}
+    <button class="note" style="text-decoration:underline;min-height:44px" onclick="unlink('${l.id}')">Not related? Unlink this letter</button></div>`;
+
+  // Ask a follow-up
+  h += `<h2>Ask about this letter</h2>
+    ${l.qa.length ? `<div class="chat">${l.qa.map(x => `<div class="q">${esc(x.q)}</div><div class="a pre">${esc(x.a)}</div>`).join('')}</div>`
+      : `<div class="chips">${['What if I pay late?','Can I pay in instalments?','Can I object to this?'].map(q => `<button class="chip" onclick="ask(${esc(JSON.stringify(q))})">${q}</button>`).join('')}</div>`}
+    <div id="askBusy" class="tile working hidden" style="margin-bottom:10px"><div class="spin"></div><div>Thinking…</div></div>
+    <div id="askErr" class="warn hidden" style="margin-bottom:10px"></div>
+    <div class="askrow"><textarea id="askIn" rows="1" placeholder="Your question" aria-label="Your question about this letter"></textarea><button onclick="ask()" aria-label="Send question">${icon('M5 12h14M13 6l6 6-6 6')}</button></div>`;
+
+  // Objection + phone help
+  h += `<h2>Get help replying</h2><div class="row">${Object.keys(HELP).map(k => `<button class="btn" onclick="helpSheet('${k}')">${l.help[k] ? 'Redo ' + HELP[k].btn.toLowerCase().replace('draft an ', '') : HELP[k].btn}</button>`).join('')}</div>`;
+  for (const k of Object.keys(HELP)) { const x = l.help[k]; if (!x) continue;
+    h += `<div class="tile" style="margin-top:10px"><b>${HELP[k].title}</b>
+      ${x.note ? `<p class="note" style="margin:4px 0 10px">${esc(x.note)}</p>` : ''}
+      ${x.phone ? `<p style="margin:0 0 10px;font-weight:700">Call <a href="tel:${esc(x.phone.replace(/[^+\d]/g,''))}" style="color:inherit">${esc(x.phone)}</a></p>` : ''}
+      ${x.applicable && x.text_nl ? `<div class="seg" style="background:#fff"><button class="${helpLang[k]==='nl'?'on':''}" onclick="helpLang.${k}='nl';showDetail(_cur)">Dutch</button><button class="${helpLang[k]==='en'?'on':''}" onclick="helpLang.${k}='en';showDetail(_cur)">English</button></div>
+      <div class="pre">${esc(helpLang[k]==='nl' ? x.text_nl : x.text_en)}</div>
+      <button class="btn small primary" style="margin-top:12px" onclick="copyBtn(this, _cur.help.${k}.text_nl)">Copy Dutch text</button>` : ''}</div>`;
+  }
+
+  if (d.reply_needed && d.reply_draft_nl) h += `<h2>Draft reply</h2><div class="tile">
+    <div class="seg" style="background:#fff"><button class="${replyLang==='nl'?'on':''}" onclick="replyLang='nl';showDetail(_cur)">Dutch</button><button class="${replyLang==='en'?'on':''}" onclick="replyLang='en';showDetail(_cur)">English</button></div>
+    <div class="pre">${esc(replyLang==='nl' ? d.reply_draft_nl : d.reply_draft_en)}</div>
+    <button class="btn small primary" style="margin-top:12px" onclick="copyBtn(this, _cur.result.reply_draft_nl)">Copy Dutch reply</button></div>`;
+
+  if (d.key_dates?.length) h += `<h2>Other dates</h2><div class="tile"><dl>${d.key_dates.map(k => `<dt>${esc(fmtDate(k.date))}</dt><dd>${esc(k.what)}</dd>`).join('')}</dl></div>`;
+  if (d.terms?.length) h += `<h2>Dutch words in this letter</h2><div class="tile"><dl>${d.terms.map(t => `<dt>${esc(t.term)}</dt><dd>${esc(t.meaning)}</dd>`).join('')}</dl></div>`;
+  if (d.reference_numbers?.length) h += `<h2>Reference numbers</h2><div class="copyg">${d.reference_numbers.map(r => copyT(r.label, r.value, true)).join('')}</div>`;
+  if (l.photos?.length) h += `<h2>Original</h2><div class="photos">${l.photos.map((src,i) => `<img src="${src}" alt="Letter page ${i+1}">`).join('')}</div>`;
+  if (l.docs?.length) h += `<p class="note">${l.docs.length} PDF${l.docs.length>1?'s':''} kept with this letter: ${l.docs.map(x => esc(x.name||'PDF')).join(', ')}.</p>`;
+
+  const spent = (l.cost||0) + l.qa.reduce((s,x) => s + (x.cost||0), 0) + Object.values(l.help).reduce((s,x) => s + (x.cost||0), 0);
+  h += `<p class="note" style="text-align:center;margin-top:22px">Decoded ${new Date(l.created).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}${spent ? ` · about $${spent.toFixed(2)}` : ''}</p>
+    <button class="btn" style="color:var(--bad);margin:10px 0 8px" onclick="removeLetter('${l.id}')">Delete letter</button></div>`;
+
+  const keepScroll = current === 'detail' && $('#detail').dataset.id === l.id ? window.scrollY : 0;
+  $('#detail').innerHTML = h; $('#detail').dataset.id = l.id;
+  go('detail'); window.scrollTo(0, keepScroll);
+}
+
+async function copyTile(btn, v){
+  try { await navigator.clipboard.writeText(v); const k = btn.querySelector('.k'), o = k.textContent; k.textContent = 'Copied'; setTimeout(() => k.textContent = o, 1200); } catch {}
+}
+async function copyBtn(btn, v){
+  try { await navigator.clipboard.writeText(v); const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1200); } catch {}
+}
+async function toggleDone(id){ const l = await getLetter(id); l.done = !l.done; await putLetter(l); showDetail(l); }
+async function removeLetter(id){
+  if (!confirm('Delete this letter and its photos from this phone?')) return;
+  await unlinkQuiet(id); await delLetter(id); go(detailBack === 'decode' ? 'letters' : detailBack);
+}
+async function openLetter(id, keepBack){ if (!keepBack) detailBack = 'letters'; showDetail(await getLetter(id)); }
+
+/* ================= ask a follow-up ================= */
+async function ask(preset){
+  const l = window._cur, q = (preset || $('#askIn').value).trim();
+  if (!q || busyAsk) return;
+  if (!settings.key) { go('settings'); return; }
+  busyAsk = true; $('#askErr').classList.add('hidden'); $('#askBusy').classList.remove('hidden');
+  try {
+    const first = [...letterBlocks(l), {type:'text', text:`This is the letter. The app already summarised it as (JSON):\n${JSON.stringify(l.result)}`}];
+    const messages = [{role:'user', content:first}, {role:'assistant', content:'I have read the letter. What would you like to know?'}];
+    for (const x of l.qa) messages.push({role:'user', content:x.q}, {role:'assistant', content:x.a});
+    messages.push({role:'user', content:q});
+    const r = await api({
+      system: persona() + `\n\nAnswer their questions about this letter in plain English. Be short and practical: lead with the answer, at most about 120 words unless they ask for more. Say what the letter itself says, and separately what is general knowledge about how Dutch organisations usually work; when it matters and you are not sure, say so and name who to call or which page to check. Plain text only: no markdown, no headings, no asterisks; use short lines or "1." lists if needed.`,
+      output_config:{effort:'medium'}, cache_control:{type:'ephemeral'}, messages
+    });
+    const cur = await getLetter(l.id);
+    (cur.qa ||= []).push({q, a: maskBsn(r.text.trim()), cost: r.cost, at: Date.now()});
+    await putLetter(cur); busyAsk = false;
+    if (window._cur?.id === cur.id && current === 'detail') await showDetail(cur);
+  } catch (e) {
+    busyAsk = false;
+    const box = $('#askErr'); if (box) { box.textContent = e.message; box.classList.remove('hidden'); }
+    $('#askBusy')?.classList.add('hidden');
+    if (preset == null && $('#askIn')) $('#askIn').value = q;
+  }
+}
+
+/* ================= objection + phone help ================= */
+let sheetLocked = false;   // a sheet that needs an answer cannot be dismissed by tapping outside
+function openSheet(html, locked){ sheetLocked = !!locked; $('#sheet').innerHTML = html; $('#sheet').classList.remove('hidden'); $('#shade').classList.remove('hidden'); }
+function closeSheet(){ sheetLocked = false; $('#sheet').classList.add('hidden'); $('#shade').classList.add('hidden'); }
+
+function helpSheet(kind){
+  const H = HELP[kind], prev = window._cur.help?.[kind];
+  openSheet(`<h3>${H.title}</h3>
+    <label for="helpIn">${H.q}</label>
+    <textarea id="helpIn" placeholder="${esc(H.ph)}">${esc(prev?.reason || '')}</textarea>
+    <div id="helpErr" class="warn hidden" style="margin-top:10px"></div>
+    <button id="helpGo" class="btn primary" onclick="makeHelp('${kind}')">Write it</button>
+    <button class="btn" onclick="closeSheet()">Cancel</button>`);
+}
+async function makeHelp(kind){
+  const l = window._cur, H = HELP[kind], reason = $('#helpIn').value.trim(), err = $('#helpErr');
+  err.classList.add('hidden');
+  if (H.need && !reason) { err.textContent = 'Say briefly why you disagree, so the letter has a real argument.'; err.classList.remove('hidden'); return; }
+  if (!settings.key) { closeSheet(); go('settings'); return; }
+  const btn = $('#helpGo'); btn.disabled = true; btn.innerHTML = '<div class="spin" style="border-color:rgba(255,255,255,.3);border-top-color:#fff"></div>Writing…';
+  const task = kind === 'objection'
+    ? `Write a formal objection (bezwaarschrift) to this letter for them to send. Their reason for disagreeing, in their own words: "${reason}".
+- applicable: false if this letter cannot be objected to (for example it is only a reminder, an invoice from a company, or information) or the objection period has clearly passed. Then leave text_nl and text_en empty and use note to say why and what they can do instead (for example object to the original decision, call, or use a complaints procedure).
+- text_nl: the full letter in correct formal Dutch: their name and address if known (else [NAME] and [ADDRESS] placeholders), place and today's date, the organisation's objection address if it is on the letter (else [ADDRESS OF ORGANISATION]), a subject line with the decision's reference number and date, a clear statement that they object, their grounds, what they ask for, and a closing with a signature line. Only use facts from the letter and their reason; never invent facts or legal articles.
+- text_en: a faithful English translation of text_nl.
+- note: one or two English sentences: the last day to object as a date if the letter lets you work it out, how to send it (post, or online if the letter says so), and that objecting usually does not pause a payment deadline unless they also ask for postponement.
+- phone: null.`
+    : `Write a short script for phoning the sender about this letter. ${reason ? `What they want from the call: "${reason}".` : 'Work out the most useful goal for the call from the letter.'}
+- applicable: true unless there is no reason at all to call.
+- phone: the phone number printed on the letter for this kind of question, exactly as printed, or null if none is printed.
+- text_nl: what they say, in simple spoken Dutch that a beginner can read aloud, as numbered lines: greeting and asking politely whether the call may continue in English (many Dutch agents will switch), who they are, which letter and reference number it is about, their question or request, and two or three likely answers from the agent with a ready reply to each. Never include a BSN; write "[my BSN]" where they would say it.
+- text_en: the same lines in English, numbered to match.
+- note: one or two English sentences: what to have at hand (this letter, DigiD, BSN) and the opening hours if printed on the letter.`;
+  try {
+    const r = await api({
+      system: persona(), output_config:{effort:'medium', format:{type:'json_schema', schema:HELP_SCHEMA}},
+      messages:[{role:'user', content:[...letterBlocks(l), {type:'text', text:`This is the letter. The app already summarised it as (JSON):\n${JSON.stringify(l.result)}\n\n${task}`}]}]
+    });
+    const x = parseJson(r.text);
+    const cur = await getLetter(l.id);
+    (cur.help ||= {})[kind] = {applicable:x.applicable, note:maskBsn(x.note), text_nl:maskBsn(x.text_nl), text_en:maskBsn(x.text_en), phone:x.phone, reason, cost:r.cost, at:Date.now()};
+    await putLetter(cur); closeSheet();
+    if (window._cur?.id === cur.id && current === 'detail') await showDetail(cur);
+  } catch (e) {
+    err.textContent = e.message; err.classList.remove('hidden');
+    btn.disabled = false; btn.textContent = 'Write it';
+  }
+}
+
+/* ================= calendar ================= */
+const calTitle = d => `${d.deadline_meaning || 'Deadline'} – ${d.sender}`;
+function nextDay(iso){ const n = new Date(iso + 'T12:00:00'); n.setDate(n.getDate()+1); return n.toISOString().slice(0,10).replace(/-/g,''); }
+function calSheet(){
+  const d = window._cur.result, day = d.deadline.replace(/-/g,'');
+  // Google link: only the title and letter name go in the URL; payment details stay in the app.
+  const g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(calTitle(d)) + `&dates=${day}/${nextDay(d.deadline)}&details=` + encodeURIComponent(d.title + '. Details are in Dutch Decoder.');
+  openSheet(`<h3>Add to calendar</h3><p class="sub" style="margin-bottom:6px">${esc(calTitle(d))} · ${esc(fmtDate(d.deadline))}</p>
+    <a class="btn primary" style="text-decoration:none" href="${esc(g)}" target="_blank" rel="noopener" onclick="closeSheet()">Google Calendar</a>
+    <button class="btn line" onclick="ics();closeSheet()">Apple Calendar or other</button>
+    <p class="note">Google opens with the event filled in; tap Save there. Apple shows its own "Add to Calendar" screen, with reminders 3 days before and the evening before.</p>
+    <button class="btn" onclick="closeSheet()">Cancel</button>`);
+}
+function icsText(l){
+  const d = l.result;
+  const icsEsc = s => String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/[,;]/g, m => '\\'+m);
+  const title = calTitle(d);
+  const desc = [d.title, d.summary, ...(d.action_steps||[]).map((s,i) => `${i+1}. ${s}`),
+    d.payment?.iban ? `IBAN: ${d.payment.iban}` : '', d.payment?.reference ? `Reference: ${d.payment.reference}` : '',
+    d.amount_eur != null ? `Amount: ${eur(d.amount_eur)}` : ''].filter(Boolean).join('\n');
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const fold = line => line.length <= 74 ? line : line.match(/.{1,73}/g).join('\r\n ');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dutch Decoder//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    `UID:${l.id}@dutch-decoder`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d.deadline.replace(/-/g,'')}`, `DTEND;VALUE=DATE:${nextDay(d.deadline)}`,
+    `SUMMARY:${icsEsc(title)}`, `DESCRIPTION:${icsEsc(desc)}`,
+    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(title)}`,'TRIGGER:-P3DT0H','END:VALARM',
+    'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(title)}`,'TRIGGER:-PT15H','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n');
+}
+function ics(){
+  const l = window._cur, text = icsText(l);
+  // On iPhone, opening the calendar data directly brings up Apple's "Add to Calendar" screen instead of a download.
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(text);
+  else download(new Blob([text], {type:'text/calendar'}), `deadline-${l.result.deadline}.ics`);
+}
+function download(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ================= letters list ================= */
+async function renderList(){
+  const q = $('#search').value.trim().toLowerCase();
+  const all = await allLetters();
+  const hay = l => { const d = l.result; return [d.sender, d.title, d.summary, cat(d.category).l, d.deadline_meaning, ...(d.terms||[]).map(t=>t.term), ...(d.reference_numbers||[]).map(r=>r.value), new Date(l.created).toLocaleDateString('en-GB',{month:'long',year:'numeric'})].join(' ').toLowerCase(); };
+  const isOpen = l => l.result.action_required && !l.done;
+  const open = all.filter(isOpen).sort((a,b) => (a.result.deadline||'9').localeCompare(b.result.deadline||'9'));
+  const rest = all.filter(l => !isOpen(l));
+
+  $('#lettersSub').textContent = all.length ? `${open.length} to do · ${rest.length} filed` : 'Everything you decode is kept here.';
+  if (q) {
+    const hit = all.filter(l => q.split(/\s+/).every(w => hay(l).includes(w)));
+    $('#todo').innerHTML = '';
+    $('#list').innerHTML = hit.length ? `<h2>${hit.length} match${hit.length===1?'':'es'}</h2>` + hit.map(row).join('') : `<div class="empty">No letters match.</div>`;
+    return;
+  }
+  $('#todo').innerHTML = open.length ? `<h2>To do</h2><div class="grid2">${open.map(card).join('')}</div>` : '';
+  $('#list').innerHTML = rest.length ? `<h2>Filed, nothing to do</h2>` + rest.map(row).join('') : (all.length ? '' : `<div class="empty">No letters yet. Decode your first one.</div>`);
+}
+function card(l){
+  const d = l.result, c = cat(d.category);
+  return `<button class="card" style="background:${c.bg}" onclick="openLetter('${l.id}')">
+    <span class="top"><span class="cat" style="color:${c.ink}">${esc(c.l)}</span>${d.deadline ? `<span class="days">${esc(dueLabel(d.deadline))}</span>` : ''}</span>
+    <span class="t">${esc(d.title)}</span><span class="s" style="color:${c.ink}">${esc(d.sender)}</span>
+    ${d.amount_eur != null && d.amount_direction !== 'none' ? `<span class="amt">${eur(d.amount_eur)}</span>` : ''}</button>`;
+}
+function row(l){
+  const d = l.result, c = cat(d.category);
+  const extra = d.action_required && l.done ? ' · done' : d.amount_direction === 'you_receive' && d.amount_eur != null ? ` · you receive ${eur(d.amount_eur)}` : '';
+  return `<button class="item" onclick="openLetter('${l.id}')"><span class="badge" style="background:${c.bg};color:${c.ink}">${icon(c.p)}</span><span class="grow"><span class="t">${esc(d.title)}</span><span class="m">${esc(d.sender)}${extra}</span></span><span class="d">${new Date(l.created).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span></button>`;
+}
+
+/* ================= word list ================= */
+async function renderWords(){
+  const q = $('#wsearch').value.trim().toLowerCase();
+  const map = new Map();
+  for (const l of await allLetters()) for (const t of l.result.terms || []) {
+    const k = t.term.trim().toLowerCase(); if (!k) continue;
+    const w = map.get(k) || {term:t.term.trim(), meaning:t.meaning, from:[]};
+    if (!w.from.some(f => f.id === l.id)) w.from.push({id:l.id, sender:l.result.sender});
+    map.set(k, w);
+  }
+  const words = [...map.values()].sort((a,b) => a.term.localeCompare(b.term, 'nl'));
+  const shown = q ? words.filter(w => (w.term + ' ' + w.meaning).toLowerCase().includes(q)) : words;
+  $('#wordsSub').textContent = words.length ? `${words.length} Dutch word${words.length===1?'':'s'} from your letters.` : 'Dutch words from your letters collect here.';
+  $('#words').innerHTML = shown.length ? shown.map(w => `<div class="word"><div class="w">${esc(w.term)}</div><div class="mean">${esc(w.meaning)}</div>
+    <div class="src">${w.from.length > 1 ? `In ${w.from.length} letters: ` : 'From '}${[...new Set(w.from.map(f => f.sender))].map(esc).join(', ')}</div></div>`).join('')
+    : `<div class="empty">${q ? 'No words match.' : 'Decode a letter to start your list.'}</div>`;
+}
+
+/* ================= settings & backup ================= */
+function fillSettings(){
+  $('#keyIn').value = settings.key; $('#nameIn').value = settings.name; $('#addrIn').value = settings.addr;
+  $('#savedMsg').classList.add('hidden');
+  allLetters().then(a => {
+    const c = a.reduce((s,l) => s + (l.cost||0) + (l.qa||[]).reduce((t,x) => t + (x.cost||0), 0) + Object.values(l.help||{}).reduce((t,x) => t + (x.cost||0), 0), 0);
+    $('#usage').textContent = a.length ? `${a.length} letter${a.length===1?'':'s'} decoded, about $${c.toFixed(2)} of API use in total.` : '';
+  });
+}
+function saveSettings(){
+  settings.key = $('#keyIn').value.trim(); settings.name = $('#nameIn').value.trim(); settings.addr = $('#addrIn').value.trim();
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  $('#savedMsg').classList.remove('hidden');
+}
+async function exportAll(){
+  const letters = await allLetters();
+  download(new Blob([JSON.stringify({app:'dutch-decoder', v:1, exported:new Date().toISOString(), letters})], {type:'application/json'}), `dutch-decoder-backup-${new Date().toISOString().slice(0,10)}.json`);
+}
+$('#impIn').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.app !== 'dutch-decoder' || !Array.isArray(j.letters)) throw new Error('not a Dutch Decoder backup');
+    for (const l of j.letters) await putLetter(l);
+    alert(`Restored ${j.letters.length} letters.`); fillSettings();
+  } catch (err) { alert('Could not restore: ' + err.message); }
+  e.target.value = '';
+};
+
+/* ================= start ================= */
+navigator.storage?.persist?.();
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js');
+  let reloaded = false;
+  const idle = () => current !== 'detail' && $('#busy').classList.contains('hidden') && $('#sheet').classList.contains('hidden') && !pages.length;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded && idle()) { reloaded = true; location.reload(); } });
+}
+go('decode');
+</script>
+</body>
+</html>
