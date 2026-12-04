@@ -918,6 +918,10 @@ view.addEventListener('input', e => {
   if (!inp.dataset.f) return;
   const i = +inp.closest('.entry').dataset.i, j = +inp.closest('.set').dataset.s;
   S.sessions[ui.date].entries[i].sets[j][inp.dataset.f] = num(inp.value); save();
+  // keep the "+2 kg" badge in step with what is typed, without redrawing the card (that would drop the keyboard)
+  const card = inp.closest('.entry'), en = S.sessions[ui.date].entries[i], old = card.querySelector('.entry-head .delta');
+  if (old) old.remove();
+  card.querySelector('.entry-head h3').insertAdjacentHTML('afterend', deltaBadge(en, history(en.exId).filter(x => x.key < ui.date).pop()));
 });
 view.addEventListener('focusin', e => { if (e.target.dataset.f) setTimeout(() => e.target.select(), 0); });
 
