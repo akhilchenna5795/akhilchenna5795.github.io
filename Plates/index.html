@@ -424,6 +424,12 @@ const PLAN = {
 };
 const MUSCLES = [['Biceps','High'],['Triceps','High'],['Forearms','High'],['Back','High'],['Chest','High'],['Shoulders','High'],['Rear delts','Moderate'],['Upper traps','Moderate'],['Legs','Maintenance']];
 const planItem = (type, exId) => PLAN[type] && PLAN[type].items.find(it => it[0] === exId);
+// The plan line for any exercise: today's workout first, then any other workout that has it, else the default range.
+function planLine(type, exId){
+  let it = planItem(type, exId);
+  if (!it) for (const t of TYPES){ it = planItem(t, exId); if (it) break; }
+  return `Plan: ${PLAN_SETS} sets of ${it ? it[1] : '8–12'} reps`;   // 8–12 is his default for exercises in no plan
+}
 const lockerText = ses => { const l = ses && ses.locker; return l && (l.side || l.num) ? [l.side, 'locker', l.num].filter(Boolean).join(' ') : ''; };
 function planBody(){
   let h = '<div class="plan">';
@@ -546,10 +552,10 @@ function logView(){
     return h;
   }
   entries.forEach((e, i) => {
-    const prev = history(e.exId).filter(x => x.key < k).pop(), target = planItem(type, e.exId);
+    const prev = history(e.exId).filter(x => x.key < k).pop();
     h += `<section class="card entry" data-i="${i}">
       <div class="entry-head"><h3>${esc(exName(e.exId))}</h3>${deltaBadge(e, prev)}${entries.length > 1 ? `<button class="grip" aria-label="Move ${esc(exName(e.exId))}. Drag, or use the up and down arrow keys">${ICON.grip}</button>` : ''}</div>
-      ${target ? `<p class="target">Plan: ${PLAN_SETS} sets of ${target[1]} reps</p>` : ''}
+      <p class="target">${planLine(type, e.exId)}</p>
       <p class="last">${prev ? `Last time, ${shortDate(prev.key)}: ${esc(summary(prev.sets, e.exId).join(', then '))}${prev.note ? `<br>“${esc(prev.note)}”` : ''}` : 'First time logging this one'}</p>
       <div class="sets">${e.sets.map((s, j) => `
         <div class="set" data-s="${j}">
