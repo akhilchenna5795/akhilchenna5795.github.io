@@ -1048,6 +1048,12 @@ document.addEventListener('visibilitychange', () => {
 });
 
 render();
+/* iOS sometimes lays the app out one status-bar-height short on launch, so the tab bar floats above the bottom edge
+   until the first scroll. Nudge the page by a pixel and back whenever the app is shown, which makes it settle. */
+function settleLayout(){ requestAnimationFrame(() => { const y = scrollY; scrollTo(0, y + 1); requestAnimationFrame(() => scrollTo(0, y)); }); }
+addEventListener('load', settleLayout); addEventListener('pageshow', settleLayout);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !drag) settleLayout(); });
+
 /* Updates: when a new version takes over, refresh once so it shows on this launch, not the next.
    Never refresh mid-typing, mid-drag or with a sheet open; wait until the app is next brought back to the front. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
