@@ -294,6 +294,46 @@ nav.tabs button[aria-current="page"]{color:var(--accent); font-weight:700}
 textarea.daynote{margin:0 0 12px; border-radius:18px; padding:14px 16px; background:var(--surface)}
 /* solid strip behind the iPhone clock and battery, so scrolled content never shows through them */
 body::before{content:""; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--bg); z-index:6}
+.fig{display:block; width:100%; height:auto; background:var(--field); border-radius:12px}
+.fig .floor{stroke:#3A3D44; stroke-width:2; stroke-linecap:round}
+.fb{stroke:var(--ink); stroke-width:8; stroke-linecap:round}
+.fb.ft{stroke-width:12}
+.fb.ff{stroke:#8C8983}
+.fb.ftw{stroke-width:22}
+.fpad{stroke:#636873; stroke-width:15; stroke-linecap:round}
+.fpadc{fill:#636873}
+.fh{fill:var(--ink)}
+.fk{stroke:#636873; stroke-width:5; stroke-linecap:round}
+.fk.thin{stroke-width:2}
+.fl{fill:var(--accent)}
+.flc{fill:#17181B}
+.flp{stroke:var(--accent); stroke-width:6; stroke-linecap:round}
+.entry-info{display:flex; gap:10px; align-items:flex-start}
+.entry-info > div{flex:1; min-width:0}
+.figbtn{flex:none; width:104px; margin-top:4px; border-radius:12px}
+.figcard{padding:10px}
+.figcard .fig{max-height:30vh; background:none}
+.bodies{display:grid; grid-template-columns:1fr 1fr; gap:6px}
+.bodies figure{margin:0; text-align:center}
+.bodies svg{display:block; width:100%; height:auto; max-height:46vh; margin:0 auto}
+.bodies figcaption{font-size:12.5px; font-weight:600; color:var(--muted); margin-top:4px}
+.bsil{fill:#4B4F58}
+.bout{fill:none; stroke:#D9DCE1; stroke-width:1.2; stroke-linejoin:round; stroke-linecap:round}
+.bm{fill:#666A74; stroke:#D9DCE1; stroke-width:.8; stroke-linejoin:round}
+.bm.pri{fill:#E5534B}
+.bm.sec{fill:#F0C24B}
+.legend{display:flex; justify-content:center; gap:22px; margin-top:12px; font-size:13.5px; font-weight:600}
+.legend i, .mchips span::before{content:""; display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:7px}
+.legend i.pri, .mchips.pri span::before{background:#E5534B}
+.legend i.sec, .mchips.sec span::before{background:#F0C24B}
+.mlist h2{font:700 15px var(--display); color:var(--muted); margin:0 0 8px}
+.mlist h2:not(:first-child){margin-top:16px}
+.mchips{display:flex; flex-wrap:wrap; gap:8px}
+.mchips span{background:var(--field); border-radius:999px; padding:7px 13px; font-size:15px; font-weight:600}
+.mchips em{color:var(--muted); font-style:normal; font-size:15px}
+.mnote{color:var(--muted); font-size:13.5px; margin-top:14px}
+.mdetail{font-size:15.5px; line-height:1.45; color:var(--soft)}
+nav.tabs button{font-size:11px}
 .entry-head h3{flex:1; min-width:0}
 .grip{flex:none; width:44px; height:44px; margin:-10px -10px -10px 0; display:grid; place-items:center; color:var(--muted); touch-action:none; -webkit-touch-callout:none; cursor:grab}
 .grip svg{width:20px; height:20px}
@@ -333,6 +373,7 @@ body::before{content:""; position:fixed; top:0; left:0; right:0; height:env(safe
   <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5"/></svg>Log</button>
   <button data-tab="weeks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg>Weeks</button>
   <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button data-tab="musc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.6" r="2.1"/><path d="M5 9.2h14M12 9.2v6M12 15.2l-3.6 6M12 15.2l3.6 6"/></svg>Muscles</button>
   <button data-tab="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5l5-6 4 3.5 7.5-9"/><path d="M15 6h5v5"/></svg>Progress</button>
 </div></nav>
 <div id="sheet"></div>
@@ -446,6 +487,497 @@ function planBody(){
   }
   return h + '</section></div>';
 }
+/* ---------- animated exercise figures ----------
+   A figure is described by where its joints are at the start (a) and end (b) of a rep. Most are seen from the side;
+   movements that go out to the side (flies, pec deck, lateral raises, pulldowns, hip machines) are seen from the front.
+   Where an elbow or knee is not given it is worked out, so limbs keep their length through the movement. */
+const ST = {hip:[100,71], sh:[100,33], foot:[100,136]};
+const SEAT = {hip:[98,100], sh:[94,62], foot:[136,136]}, SEATKIT = [[84,106,116,106],[100,106,100,138],[84,106,84,60]];
+const BENCH = {hip:[112,98], sh:[74,96], foot:[146,136]}, BENCHKIT = [[46,106,150,106],[58,106,58,138],[138,106,138,138]];
+const INCL = {hip:[104,102], sh:[72,74], foot:[142,136]}, INCLKIT = [[60,72,98,110],[98,110,128,110],[112,110,112,138],[70,82,70,138]];
+const BENT = {hip:[86,84], sh:[122,72], foot:[100,136]};
+const HANG = {hip:[100,96], sh:[100,58]}, HANGKIT = [[70,12,130,12]];
+const FSEAT = {view:'front', shY:58, hipY:100}, FLEGS = {knee:[116,112], foot:[116,136]}, FSEATKIT = [[76,112,124,112],[100,112,100,138]];
+const FSTAND = {view:'front', shY:40, hipY:80}, FSLEGS = {knee:[111,108], foot:[112,136]};
+const FIGS = {
+  press:    {a:{...BENCH, elbow:[86,108], hand:[84,84]}, b:{elbow:[80,74], hand:[78,51]}, kit:BENCHKIT},
+  pressInc: {a:{...INCL, elbow:[86,90], hand:[86,66]}, b:{elbow:[86,54], hand:[98,34]}, kit:INCLKIT},
+  pressSeat:{a:{...SEAT, elbow:[90,82], hand:[112,72]}, b:{elbow:[116,72], hand:[138,68]}, kit:[...SEATKIT,[150,138,150,40]], lever:[150,44]},
+  ohp:      {a:{...SEAT, elbow:[102,82], hand:[104,58]}, b:{elbow:[98,40], hand:[98,17]}, kit:SEATKIT},
+  pushup:   {a:{hip:[112,104], sh:[74,96], hand:[72,136], foot:[172,134]}, b:{hip:[112,122], sh:[74,124]}, eb:-1},
+  dip:      {a:{hip:[100,78], sh:[100,40], hand:[100,84], foot:[90,116]}, b:{hip:[99,99], sh:[95,63], foot:[86,128]}, kit:[[84,86,116,86],[90,86,90,138],[110,86,110,138]], scale:.92},
+  armPull:  {a:{...ST, hand:[144,24]}, b:{hand:[112,76]}, cable:[150,4]},
+  rowSeat:  {a:{hip:[84,112], sh:[98,78], hand:[136,96], foot:[146,120]}, b:{sh:[82,74], hand:[104,96]}, kit:[[64,118,100,118],[82,118,82,138],[150,96,150,130],[176,92,176,138]], cable:[176,96]},
+  rowBent:  {a:{...BENT, hand:[122,116]}, b:{hand:[112,90]}},
+  rowInv:   {a:{hip:[120,120], sh:[86,112], hand:[92,68], foot:[164,134]}, b:{hip:[122,104], sh:[90,86]}, kit:[[70,68,114,68],[74,68,74,138]], eb:-1},
+  deadlift: {a:{hip:[80,98], sh:[114,76], hand:[112,120], foot:[100,136]}, b:{...ST, hand:[104,79]}},
+  rdl:      {a:{hip:[84,82], sh:[122,72], hand:[120,114], foot:[100,136]}, b:{...ST, hand:[104,79]}},
+  goodm:    {a:{hip:[86,82], sh:[122,70], hand:[127,71], foot:[100,136]}, b:{...ST, hand:[105,35]}, loadAt:'sh'},
+  hyper:    {a:{foot:[62,136], hip:[98,98], sh:[130,116], hand:[120,104]}, b:{sh:[134,80], hand:[124,68]}, kit:[[58,138,102,106],[86,138,102,106]]},
+  squat:    {a:{...ST, hand:[105,36]}, b:{hip:[84,104], sh:[104,70], hand:[109,73]}, loadAt:'sh'},
+  goblet:   {a:{...ST, hand:[110,48]}, b:{hip:[84,104], sh:[104,70], hand:[114,84]}},
+  lunge:    {a:{hip:[100,76], sh:[100,38], hand:[102,84], foot:[124,136], foot2:[74,136]}, b:{hip:[100,98], sh:[100,60], hand:[102,106]}, kb2:-1},
+  stepup:   {a:{hip:[96,80], sh:[98,42], hand:[100,88], foot:[128,118], foot2:[84,136]}, b:{hip:[126,56], sh:[126,18], hand:[128,64], foot2:[122,118]}, kit:[[112,122,152,122],[112,122,112,138],[152,122,152,138]], scale:.88, kb2:-1},
+  legpress: {a:{hip:[78,140], sh:[54,108], hand:[84,146], foot:[112,112]}, b:{foot:[128,96]}, kit:[[40,96,66,148],[66,148,96,152],[96,160,176,64]], loadAt:'foot', kb:1},
+  legpressCalf:{a:{hip:[78,140], sh:[54,108], hand:[84,146], foot:[125,99]}, b:{foot:[130,94]}, kit:[[40,96,66,148],[66,148,96,152],[96,160,176,64]], loadAt:'foot', kb:1},
+  legext:   {a:{hip:[84,98], sh:[76,62], hand:[94,100], foot:[118,134]}, b:{foot:[150,100]}, kit:[[70,104,112,104],[90,104,90,138],[70,104,62,60]], loadAt:'foot'},
+  legcurl:  {a:{hip:[84,98], sh:[76,62], hand:[94,100], foot:[150,100]}, b:{foot:[120,134]}, kit:[[70,104,112,104],[90,104,90,138],[70,104,62,60]], loadAt:'foot'},
+  legcurlProne:{a:{sh:[62,96], hip:[100,98], hand:[50,110], foot:[166,100]}, b:{foot:[136,64]}, kit:[[44,106,134,106],[60,106,60,138],[120,106,120,138]], kb:1, loadAt:'foot'},
+  thrust:   {a:{sh:[74,98], hip:[104,124], hand:[108,116], foot:[140,136]}, b:{hip:[108,98], hand:[112,90]}, kit:[[50,102,80,102],[58,102,58,138],[74,102,74,138]], loadAt:'hip'},
+  bridge:   {a:{sh:[68,127], hip:[104,129], hand:[92,133], foot:[138,136]}, b:{hip:[106,105]}},
+  calf:     {a:{...ST, hand:[104,79]}, b:{hip:[100,63], sh:[100,25], hand:[104,71], foot:[100,128]}, kit:[[88,139,116,139]]},
+  calfSeat: {a:{...SEAT, hand:[112,98]}, b:{foot:[136,127]}, kit:[...SEATKIT,[126,139,148,139]], loadAt:'knee'},
+  raise:    {a:{...ST, hand:[104,79]}, b:{hand:[144,40]}},
+  facepull: {a:{...ST, hand:[142,44]}, b:{hand:[112,36]}, cable:[184,40], eb:-1},
+  shrug:    {a:{...ST, hand:[104,79]}, b:{sh:[100,26], hand:[104,72]}},
+  upright:  {a:{...ST, hand:[108,79]}, b:{hand:[108,40]}, eb:-1},
+  curl:     {a:{...ST, elbow:[101,57], hand:[106,79]}, b:{hand:[113,39]}},
+  curlCable:{a:{...ST, elbow:[101,57], hand:[106,79]}, b:{hand:[113,39]}, cable:[164,138]},
+  preacher: {a:{hip:[98,100], sh:[102,64], foot:[136,136], elbow:[122,84], hand:[140,96]}, b:{hand:[124,62]}, kit:[[84,106,116,106],[100,106,100,138],[112,72,134,98],[124,98,124,138]]},
+  curlInc:  {a:{...INCL, elbow:[70,98], hand:[70,120]}, b:{hand:[86,84]}, kit:INCLKIT},
+  pushdown: {a:{...ST, elbow:[102,57], hand:[120,46]}, b:{hand:[108,78]}, cable:[124,4]},
+  ohext:    {a:{...SEAT, elbow:[96,38], hand:[80,48]}, b:{hand:[97,16]}, kit:SEATKIT},
+  skull:    {a:{...BENCH, elbow:[76,72], hand:[56,80]}, b:{hand:[77,50]}, kit:BENCHKIT},
+  pullover: {a:{...BENCH, hand:[38,92]}, b:{hand:[77,51]}, kit:BENCHKIT},
+  kickback: {a:{...BENT, elbow:[98,74], hand:[102,96]}, b:{hand:[76,72]}},
+  dipSeat:  {a:{...SEAT, elbow:[82,72], hand:[106,78]}, b:{elbow:[100,84], hand:[106,106]}, kit:[...SEATKIT,[140,138,140,60]], lever:[140,70]},
+  wrist:    {a:{hip:[98,100], sh:[106,66], foot:[136,136], elbow:[114,96], hand:[134,102]}, b:{hand:[134,93]}, kit:[[84,106,116,106],[100,106,100,138]]},
+  crunch:   {a:{hip:[104,129], sh:[68,128], hand:[60,120], foot:[138,136]}, b:{sh:[76,110], hand:[72,98]}},
+  situp:    {a:{hip:[104,129], sh:[68,128], hand:[60,120], foot:[138,136]}, b:{sh:[96,96], hand:[96,82]}},
+  crunchSeat:{a:{...SEAT, hand:[98,50]}, b:{sh:[110,70], hand:[118,60]}, kit:SEATKIT},
+  legraise: {a:{sh:[60,128], hip:[98,129], hand:[84,133], foot:[164,130]}, b:{foot:[112,66]}},
+  hangraise:{a:{...HANG, hand:[100,12], foot:[102,160]}, b:{foot:[162,96]}, kit:HANGKIT, scale:.8, dy:-18},
+  kneeraise:{a:{...HANG, hand:[100,12], foot:[102,160]}, b:{foot:[130,112]}, kit:HANGKIT, scale:.8, dy:-18},
+  plank:    {a:{sh:[74,106], hip:[112,110], hand:[96,134], foot:[172,134]}, b:{hip:[112,113]}},
+  wheel:    {a:{hip:[112,108], sh:[84,104], hand:[96,134], foot:[172,134]}, b:{hip:[124,122], sh:[100,122], hand:[142,134]}},
+  carry:    {a:{...ST, hand:[104,79]}, b:{hip:[100,69], sh:[100,31], hand:[104,77]}},
+  swing:    {a:{hip:[86,84], sh:[118,72], hand:[98,108], foot:[100,136]}, b:{...ST, hand:[142,44]}},
+  kick:     {a:{...ST, hand:[124,58], foot2:[104,136]}, b:{sh:[106,35], foot:[58,116]}, kit:[[132,138,132,40]], kb:1, cableFoot:[132,132]},
+  sidePlank:{a:{sh:[74,106], hip:[112,110], hand:[77,61], foot:[172,134]}, b:{hip:[112,114]}, prop:[[74,106,74,131],[74,131,97,134]]},
+  pressDec: {a:{hip:[110,90], sh:[74,106], foot:[146,112], elbow:[86,118], hand:[85,94]}, b:{elbow:[81,84], hand:[80,62]}, kit:[[54,121,130,90],[64,118,64,138],[122,94,122,138]]},
+  pressSmith:{a:{...BENCH, elbow:[88,108], hand:[82,84]}, b:{elbow:[84,74], hand:[82,51]}, kit:[...BENCHKIT,[82,16,82,138]]},
+  pressIncSmith:{a:{...INCL, elbow:[88,90], hand:[90,66]}, b:{elbow:[84,54], hand:[90,32]}, kit:[...INCLKIT,[90,8,90,138]]},
+  pressSeatInc:{a:{...SEAT, elbow:[90,82], hand:[112,72]}, b:{elbow:[114,62], hand:[134,50]}, kit:[...SEATKIT,[150,138,150,24]], lever:[150,28]},
+  ohpStand: {a:{...ST, elbow:[106,58], hand:[108,36]}, b:{elbow:[104,12], hand:[103,-11]}, scale:.86},
+  ohpSmith: {a:{...SEAT, elbow:[102,82], hand:[100,58]}, b:{elbow:[99,40], hand:[100,17]}, kit:[...SEATKIT,[100,4,100,138]]},
+  squatFront:{a:{...ST, elbow:[122,39], hand:[108,35]}, b:{hip:[84,104], sh:[102,70], elbow:[124,76], hand:[110,72]}},
+  squatSmith:{a:{...ST, hand:[105,36]}, b:{hip:[80,104], sh:[100,70], hand:[105,73]}, loadAt:'sh', kit:[[100,6,100,138]]},
+  hack:     {a:{hip:[90,80], sh:[76,45], elbow:[90,64], hand:[90,44], foot:[114,134]}, b:{hip:[102,110], sh:[88,75], elbow:[102,94], hand:[102,74]}, kit:[[58,14,116,140],[104,140,134,126]], loadAt:'sh'},
+  bulgarian:{a:{hip:[100,76], sh:[100,38], hand:[102,84], foot:[124,136], foot2:[66,112]}, b:{hip:[100,98], sh:[100,60], hand:[102,106]}, kb2:-1, kit:[[52,118,80,118],[58,118,58,138],[76,118,76,138]]},
+  rowDb:    {a:{...BENT, hand:[122,116]}, b:{hand:[112,90]}, kit:[[108,102,154,102],[116,102,116,138],[146,102,146,138]]},
+  rowChest: {a:{hip:[86,84], sh:[115,60], foot:[78,136], hand:[117,104]}, b:{hand:[108,80]}, kit:[[82,96,119,66],[100,82,100,138],[88,139,112,139]]},
+  rowMachine:{a:{...SEAT, elbow:[114,70], hand:[136,72]}, b:{elbow:[78,80], hand:[100,76]}, kit:[[84,106,116,106],[100,106,100,138],[109,64,109,104]], lever:[158,136]},
+  spider:   {a:{hip:[86,84], sh:[115,60], foot:[78,136], elbow:[117,84], hand:[118,106]}, b:{hand:[130,66]}, kit:[[82,96,119,66],[100,82,100,138],[88,139,112,139]]},
+  concentration:{a:{hip:[98,100], sh:[118,72], foot:[136,136], elbow:[126,96], hand:[130,117]}, b:{hand:[118,76]}, kit:[[84,106,116,106],[100,106,100,138]]},
+  curlBayes:{a:{...ST, elbow:[94,57], hand:[87,78]}, b:{hand:[107,41]}, cable:[26,136]},
+  ohextCable:{a:{...SEAT, elbow:[96,38], hand:[80,48]}, b:{hand:[97,16]}, kit:SEATKIT, cable:[44,134]},
+  benchDip: {a:{hip:[104,88], sh:[96,50], hand:[92,94], foot:[150,134]}, b:{hip:[108,108], sh:[100,72]}, kit:[[58,98,100,98],[64,98,64,138],[94,98,94,138]]},
+  crunchKneel:{a:{hip:[96,100], sh:[104,63], foot:[76,134], hand:[114,50]}, b:{sh:[120,80], hand:[130,72]}, cable:[142,4]},
+  // seen from the front
+  pecdeck:  {...FSEAT, a:{...FLEGS, elbow:[141,60], hand:[143,38]}, b:{elbow:[111,62], hand:[108,40]}, pad:'forearm', lever:[126,14], kit:[...FSEATKIT,[66,14,134,14]]},
+  revdeck:  {...FSEAT, a:{...FLEGS, elbow:[111,62], hand:[107,58]}, b:{elbow:[140,59], hand:[162,58]}, lever:[126,14], kit:[...FSEATKIT,[66,14,134,14]]},
+  revfly:   {...FSEAT, a:{...FLEGS, elbow:[112,66], hand:[108,74]}, b:{elbow:[140,59], hand:[162,58]}, kit:FSEATKIT},
+  latraise: {...FSTAND, a:{...FSLEGS, elbow:[121,63], hand:[123,85]}, b:{elbow:[140,42], hand:[161,41]}},
+  cableLat: {...FSTAND, a:{...FSLEGS, elbow:[121,63], hand:[123,85]}, b:{elbow:[140,42], hand:[161,41]}, cable:[128,138]},
+  machineLat:{...FSEAT, a:{...FLEGS, elbow:[124,82], hand:[126,102]}, b:{elbow:[142,60], hand:[160,62]}, pad:'forearm', kit:FSEATKIT},
+  crossover:{...FSTAND, a:{...FSLEGS, elbow:[140,44], hand:[160,34]}, b:{elbow:[118,62], hand:[104,74]}, cable:[188,6]},
+  lowhigh:  {...FSTAND, a:{...FSLEGS, elbow:[138,72], hand:[156,90]}, b:{elbow:[120,58], hand:[104,42]}, cable:[188,136]},
+  pulldownF:{...FSEAT, a:{...FLEGS, elbow:[136,36], hand:[146,14]}, b:{elbow:[140,78], hand:[134,54]}, bar:10, cableC:[100,0], kit:FSEATKIT},
+  pulldownN:{...FSEAT, a:{...FLEGS, elbow:[118,36], hand:[111,14]}, b:{elbow:[128,80], hand:[111,58]}, bar:4, cableC:[100,0], kit:FSEATKIT},
+  pullupF:  {view:'front', shY:60, hipY:102, a:{hand:[130,16], knee:[110,128], foot:[112,150]}, lift:-34, handFixed:true, kit:[[58,16,142,16]], scale:.85, dy:-6},
+  abductF:  {...FSEAT, a:{elbow:[122,82], hand:[112,100], knee:[110,112], foot:[110,136]}, b:{knee:[134,112], foot:[134,136]}, pad:'knee', kit:FSEATKIT},
+  adductF:  {...FSEAT, a:{elbow:[122,82], hand:[112,100], knee:[134,112], foot:[134,136]}, b:{knee:[110,112], foot:[110,136]}, pad:'knee', kit:FSEATKIT},
+  dbflyLie: {view:'front', lying:true, shY:86, hipY:86, a:{elbow:[141,91], hand:[163,85]}, b:{elbow:[119,60], hand:[106,38]}, kit:[[64,98,136,98],[76,98,76,138],[124,98,124,138]]},
+  pulldownD:{...FSEAT, a:{...FLEGS, elbow:[126,38], hand:[128,16]}, b:{elbow:[146,78], hand:[140,56]}, lever:[110,3], kit:[...FSEATKIT,[84,3,116,3]]},
+  pullupN:  {view:'front', shY:60, hipY:102, a:{hand:[117,16], knee:[110,128], foot:[112,150]}, lift:-30, handFixed:true, kit:[[58,16,142,16]], scale:.85, dy:-6},
+  pullupAssist:{view:'front', shY:60, hipY:102, a:{hand:[130,16], knee:[110,126], foot:[110,130]}, lift:-34, handFixed:true, pad:'kneebar', kit:[[58,16,142,16]], scale:.85, dy:-6},
+  revCable: {...FSTAND, a:{...FSLEGS, elbow:[112,48], hand:[104,56]}, b:{elbow:[140,42], hand:[162,40]}, cable:[30,8]},
+  twistF:   {view:'front', shY:74, hipY:118, a:{knee:[120,106], foot:[120,136], elbow:[124,92], hand:[105,98]}, shift:{a:[-34,2], b:[34,2]}},
+  chopF:    {...FSTAND, a:{...FSLEGS, elbow:[122,64], hand:[104,62]}, shift:{a:[-42,-34], b:[38,38]}, cable1:[16,4]}
+};
+const FIGMAP = {};
+`Bench press|press|bar
+Incline bench press|pressInc|bar
+Decline bench press|pressDec|bar
+Dumbbell bench press|press|db
+Incline dumbbell press|pressInc|db
+Decline dumbbell press|pressDec|db
+Smith machine bench press|pressSmith|bar
+Incline Smith machine press|pressIncSmith|bar
+Machine chest press|pressSeat|h
+Converging chest press|pressSeat|h
+Incline machine press|pressSeatInc|h
+Chest fly|dbflyLie|db
+Pec deck|pecdeck|
+Cable crossover|crossover|h
+Low-to-high cable fly|lowhigh|h
+High-to-low cable fly|crossover|h
+Push-up|pushup|
+Dip|dip|
+Dumbbell pullover|pullover|db
+Deadlift|deadlift|bar
+Rack pull|rdl|bar
+Pull-up|pullupF|
+Chin-up|pullupN|
+Assisted pull-up|pullupAssist|
+Lat pulldown|pulldownF|
+Diverging lat pulldown|pulldownD|h
+Wide-grip lat pulldown|pulldownF|
+Close-grip lat pulldown|pulldownN|
+Neutral-grip lat pulldown|pulldownN|
+Straight-arm pulldown|armPull|h
+Barbell row|rowBent|bar
+Pendlay row|rowBent|bar
+Single-arm dumbbell row|rowDb|db
+Seated cable row|rowSeat|h
+Wide-grip seated cable row|rowSeat|h
+Diverging seated row|rowMachine|h
+T-bar row|rowBent|bar
+Chest-supported row|rowChest|db
+Machine row|rowMachine|h
+Inverted row|rowInv|
+Face pull|facepull|h
+Hyperextension|hyper|
+Good morning|goodm|bar
+Squat|squat|bar
+Front squat|squatFront|bar
+Hack squat|hack|pad
+Smith machine squat|squatSmith|bar
+Goblet squat|goblet|db
+Leg press|legpress|plate
+Romanian deadlift|rdl|bar
+Stiff-leg deadlift|rdl|bar
+Sumo deadlift|deadlift|bar
+Lunge|lunge|db
+Walking lunge|lunge|db
+Bulgarian split squat|bulgarian|db
+Step-up|stepup|db
+Leg extension|legext|pad
+Leg curl|legcurl|pad
+Seated leg curl|legcurl|pad
+Prone leg curl|legcurlProne|pad
+Hip thrust|thrust|bar
+Glute bridge|bridge|
+Hip abduction|abductF|
+Hip adduction|adductF|
+Cable kickback|kick|
+Calf raise|calf|db
+Seated calf raise|calfSeat|pad
+Leg press calf raise|legpressCalf|plate
+Overhead press|ohpStand|bar
+Dumbbell shoulder press|ohp|db
+Arnold press|ohp|db
+Machine shoulder press|ohp|h
+Smith machine shoulder press|ohpSmith|bar
+Lateral raise|latraise|db
+Cable lateral raise|cableLat|h
+Machine lateral raise|machineLat|
+Front raise|raise|db
+Rear delt fly|revfly|db
+Reverse pec deck|revdeck|
+Cable rear delt fly|revCable|h
+Upright row|upright|bar
+Shrug|shrug|db
+Barbell curl|curl|bar
+EZ-bar curl|curl|bar
+Dumbbell curl|curl|db
+Incline dumbbell curl|curlInc|db
+Hammer curl|curl|db
+Preacher curl|preacher|bar
+Concentration curl|concentration|db
+Cable curl|curlCable|h
+Bayesian curl|curlBayes|h
+Spider curl|spider|bar
+Reverse EZ-bar curl|curl|bar
+Wrist curl|wrist|db
+Triceps pushdown|pushdown|h
+Rope pushdown|pushdown|h
+Skull crusher|skull|bar
+Dumbbell overhead triceps extension|ohext|db
+Cable overhead triceps extension|ohextCable|h
+Close-grip bench press|press|bar
+Seated dip machine|dipSeat|h
+Single-arm cable pushdown|pushdown|h
+Triceps dip|dip|
+Bench dip|benchDip|
+Triceps kickback|kickback|db
+Crunch|crunch|
+Cable crunch|crunchKneel|h
+Machine crunch|crunchSeat|
+Sit-up|situp|
+Hanging leg raise|hangraise|
+Lying leg raise|legraise|
+Knee raise|kneeraise|
+Russian twist|twistF|db
+Ab wheel rollout|wheel|wheel
+Plank|plank|
+Side plank|sidePlank|
+Woodchopper|chopF|h
+Farmer's carry|carry|db
+Kettlebell swing|swing|db`.split('\n').forEach(line => { const [name, fig, load] = line.split('|'); FIGMAP[slug(name)] = [fig, load]; });
+const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bend(root, target, l1, l2, dir){        // two-bone reach: returns the middle joint and the (clamped) end
+  let dx = target[0]-root[0], dy = target[1]-root[1], d = Math.hypot(dx, dy) || 0.001;
+  const max = l1 + l2 - 0.5;
+  if (d > max){ target = [root[0] + dx/d*max, root[1] + dy/d*max]; dx = target[0]-root[0]; dy = target[1]-root[1]; d = max; }
+  const dd = Math.max(d, Math.abs(l1-l2) + 0.5), a = (l1*l1 - l2*l2 + dd*dd) / (2*dd), h = Math.sqrt(Math.max(0, l1*l1 - a*a));
+  return {j:[root[0] + dx/d*a - dir*h*dy/d, root[1] + dy/d*a + dir*h*dx/d], t:target};
+}
+const figAt = (T, t) => k => T.b && T.b[k] ? [T.a[k][0] + (T.b[k][0]-T.a[k][0])*t, T.a[k][1] + (T.b[k][1]-T.a[k][1])*t] : T.a[k];
+function figFrame(T, t){             // side view
+  const g = figAt(T, t), hip = g('hip'), sh = g('sh');
+  const arm = T.a.elbow ? {j:g('elbow'), t:g('hand')} : bend(sh, g('hand'), 24, 22, T.eb || 1), leg = bend(hip, g('foot'), 33, 33, T.kb || -1);
+  const d = Math.hypot(sh[0]-hip[0], sh[1]-hip[1]) || 1;
+  const f = {hip, sh, head:[sh[0] + (sh[0]-hip[0])/d*13, sh[1] + (sh[1]-hip[1])/d*13], elbow:arm.j, hand:arm.t, knee:leg.j, foot:leg.t};
+  if (T.a.foot2){ const l2 = bend(hip, g('foot2'), 33, 33, T.kb2 || -1); f.knee2 = l2.j; f.foot2 = l2.t; }
+  return f;
+}
+function figFrameFront(T, t){        // front view: the right side is given, the left is its mirror
+  const g = figAt(T, t), up = (T.lift || 0) * t, shY = T.shY + up, hipY = T.hipY + up;
+  const sw = T.shift ? [T.shift.a[0] + (T.shift.b[0]-T.shift.a[0])*t, T.shift.a[1] + (T.shift.b[1]-T.shift.a[1])*t] : [0,0];   // both hands swing the same way (twists, chops)
+  const f = {head:[100, shY - (T.lying ? 4 : 19)], neck:[100, shY+3], pelvis:[100, hipY-4]};
+  for (const [sd, m] of [['R',1],['L',-1]]){
+    const X = (p, lift) => [100 + m*(p[0]-100), p[1] + (lift ? up : 0)];
+    const sh = [100 + m*17, shY]; let hand = X(g('hand'), !T.handFixed), el;
+    hand = [hand[0] + sw[0], hand[1] + sw[1]];
+    if (T.a.elbow){ el = X(g('elbow'), true); el = [el[0] + sw[0]/2, el[1] + sw[1]/2]; } else { const r = bend(sh, hand, 24, 22, m*(T.eb || 1)); el = r.j; hand = r.t; }
+    f['sh'+sd] = sh; f['hip'+sd] = [100 + m*10, hipY]; f['el'+sd] = el; f['ha'+sd] = hand;
+    if (!T.lying){ f['kn'+sd] = X(g('knee'), true); f['ft'+sd] = X(g('foot'), true); }
+  }
+  return f;
+}
+function figSVG(id){
+  const spec = FIGMAP[id]; if (!spec) return '';
+  const T = FIGS[spec[0]], load = spec[1], front = T.view === 'front', N = 6, fr = [];
+  for (let i = 0; i <= N; i++) fr.push((front ? figFrameFront : figFrame)(T, (1 - Math.cos(Math.PI*i/N)) / 2));
+  const seq = fr.concat(fr.slice(0, -1).reverse()), f0 = fr[0], n1 = v => v.toFixed(1);
+  const an = (attr, get) => { const v = seq.map(f => n1(get(f))); return STILL || v.every(x => x === v[0]) ? '' : `<animate attributeName="${attr}" values="${v.join(';')}" dur="2.6s" repeatCount="indefinite"/>`; };
+  const P = k => typeof k === 'function' ? k : Array.isArray(k) ? () => k : f => f[k];
+  const ln = (cls, p, q) => { p = P(p); q = P(q); return `<line class="${cls}" x1="${n1(p(f0)[0])}" y1="${n1(p(f0)[1])}" x2="${n1(q(f0)[0])}" y2="${n1(q(f0)[1])}">${an('x1',f=>p(f)[0])}${an('y1',f=>p(f)[1])}${an('x2',f=>q(f)[0])}${an('y2',f=>q(f)[1])}</line>`; };
+  const dot = (cls, p, r) => { p = P(p); return `<circle class="${cls}" r="${r}" cx="${n1(p(f0)[0])}" cy="${n1(p(f0)[1])}">${an('cx',f=>p(f)[0])}${an('cy',f=>p(f)[1])}</circle>`; };
+  const weight = at => load === 'bar' ? dot('fl', at, 10) + dot('flc', at, 2.6) : load === 'db' ? dot('fl', at, 6) : load === 'wheel' ? dot('fl', at, 7) + dot('flc', at, 2)
+    : load === 'h' ? dot('fl', at, 3.6) : load === 'pad' ? dot('fl', at, 5) : '';
+  let g = (T.kit || []).map(k => ln('fk', [k[0],k[1]], [k[2],k[3]])).join('');
+  if (front){
+    const mir = p => [200 - p[0], p[1]], sides = [['R', p => p], ['L', mir]];
+    for (const [sd, M] of sides){
+      if (T.cable) g += ln('fk thin', M(T.cable), 'ha'+sd);
+      if (T.lever) g += ln('fk', M(T.lever), 'ha'+sd);
+      if (T.pad === 'forearm') g += ln('fpad', 'el'+sd, 'ha'+sd);
+      if (T.pad === 'knee') g += dot('fpadc', f => [f['kn'+sd][0] + (sd === 'R' ? 9 : -9), f['kn'+sd][1] - 2], 6);
+    }
+    if (T.cable1) g += ln('fk thin', T.cable1, 'haR');
+    if (T.cableC) g += ln('fk thin', T.cableC, f => [100, f.haR[1]]);
+    if (T.pad === 'kneebar') g += ln('fpad', f => [f.knL[0] - 12, f.knL[1] + 9], f => [f.knR[0] + 12, f.knR[1] + 9]);
+    if (T.lying) g += ln('fb', 'shL', 'shR');
+    else {
+      for (const [sd] of sides) g += ln('fb', 'hip'+sd, 'kn'+sd) + ln('fb', 'kn'+sd, 'ft'+sd);
+      g += ln('fb', 'hipL', 'hipR') + ln('fb ftw', 'neck', 'pelvis') + ln('fb', 'shL', 'shR');
+    }
+    for (const [sd] of sides) g += ln('fb', 'sh'+sd, 'el'+sd) + ln('fb', 'el'+sd, 'ha'+sd);
+    g += dot('fh', 'head', T.lying ? 10.5 : 9);
+    if (T.bar) g += ln('flp', f => [f.haL[0] - T.bar, f.haL[1]], f => [f.haR[0] + T.bar, f.haR[1]]);
+    g += weight('haR') + weight('haL');
+  } else {
+    if (T.cable) g += ln('fk thin', T.cable, 'hand');
+    if (T.cableFoot) g += ln('fk thin', T.cableFoot, 'foot');
+    if (T.lever) g += ln('fk', T.lever, 'hand');
+    if (T.prop) g += T.prop.map(k => ln('fb', [k[0],k[1]], [k[2],k[3]])).join('');   // a supporting limb that stays put
+    if (f0.foot2) g += ln('fb ff','hip','knee2') + ln('fb ff','knee2','foot2');
+    g += ln('fb ft','sh','hip') + ln('fb','hip','knee') + ln('fb','knee','foot') + ln('fb','sh','elbow') + ln('fb','elbow','hand') + dot('fh','head',8.5);
+    if (load === 'plate') g += ln('flp', f => [f.foot[0]-7, f.foot[1]-10], f => [f.foot[0]+9, f.foot[1]+12]);
+    else g += weight(T.loadAt || 'hand');
+  }
+  const sc = T.scale ? ` transform="translate(0 ${T.dy || 0}) translate(100 140) scale(${T.scale}) translate(-100 -140)"` : '';
+  return `<svg class="fig" viewBox="0 0 200 150" role="img" aria-label="Animated figure doing ${esc(exName(id))}"><line class="floor" x1="14" y1="141" x2="186" y2="141"/><g${sc}>${g}</g></svg>`;
+}
+/* ---------- muscles worked: every built-in exercise, primary | secondary | what exactly is emphasised ----------
+   Chest, delts, biceps, triceps, traps, abs, glutes and calves are split into their parts. A whole-muscle name (chest, biceps...) means every part. */
+const MUSCLE_NAMES = {chest:'Chest', chest_u:'Upper chest', chest_l:'Mid and lower chest',
+  shoulders:'Front and side delts', delt_f:'Front delts', delt_s:'Side delts', reardelts:'Rear delts',
+  biceps:'Biceps, both heads', bi_long:'Biceps, long head', bi_short:'Biceps, short head', brach:'Brachialis',
+  triceps:'Triceps, all heads', tri_long:'Triceps, long head', tri_lat:'Triceps, lateral and medial heads',
+  traps:'Traps', traps_u:'Upper traps', traps_m:'Mid and lower traps',
+  forearms:'Forearms', lats:'Lats', upperback:'Upper back', lowerback:'Lower back',
+  abs:'Abs', abs_u:'Upper abs', abs_l:'Lower abs', obliques:'Obliques',
+  glutes:'Glutes', glute_max:'Gluteus maximus', glute_med:'Gluteus medius',
+  quads:'Quads', hamstrings:'Hamstrings', adductors:'Inner thighs',
+  calves:'Calves', gastro:'Calves, gastrocnemius', soleus:'Calves, soleus'};
+const MUSCLE_PARTS = {chest:['chest_u','chest_l'], shoulders:['delt_f','delt_s'], biceps:['bi_long','bi_short'], triceps:['tri_long','tri_lat'], traps:['traps_u','traps_m'],
+  abs:['abs_u','abs_l'], glutes:['glute_max','glute_med'], calves:['gastro','soleus']};
+const partsOf = list => list.flatMap(k => MUSCLE_PARTS[k] || [k]);
+const WORKED = {};
+`Bench press|chest_l|chest_u,delt_f,triceps|The mid and lower chest (sternal head) does most of the work. The upper chest, front delts and triceps assist.
+Incline bench press|chest_u|chest_l,delt_f,triceps|The incline moves the load to the upper chest (clavicular head) and the front delts.
+Decline bench press|chest_l|triceps,delt_f|The decline angle puts the emphasis on the lower chest.
+Dumbbell bench press|chest_l|chest_u,delt_f,triceps|Mid and lower chest (sternal head), with a deeper stretch than the barbell.
+Incline dumbbell press|chest_u|chest_l,delt_f,triceps|The upper chest (clavicular head) is the main target. The rest of the chest, front delts and triceps assist.
+Decline dumbbell press|chest_l|triceps,delt_f|The decline angle puts the emphasis on the lower chest.
+Smith machine bench press|chest_l|chest_u,delt_f,triceps|Mid and lower chest (sternal head). The fixed bar path asks less of the stabilising muscles.
+Incline Smith machine press|chest_u|chest_l,delt_f,triceps|Upper chest (clavicular head) and front delts.
+Machine chest press|chest_l|chest_u,delt_f,triceps|Mid and lower chest (sternal head).
+Converging chest press|chest_l|chest_u,delt_f,triceps|Mid and lower chest. The handles coming together add a squeeze at the inner chest.
+Incline machine press|chest_u|chest_l,delt_f,triceps|Upper chest (clavicular head) and front delts.
+Chest fly|chest_l|chest_u,delt_f|Mid chest (sternal head), worked hardest in the stretched position.
+Pec deck|chest_l|chest_u,delt_f|Mid chest (sternal head), with the strongest squeeze at the inner chest.
+Cable crossover|chest_l|chest_u,delt_f|Mid and lower chest, with tension held all the way to the squeeze.
+Low-to-high cable fly|chest_u|chest_l,delt_f|Pulling upward targets the upper chest (clavicular head).
+High-to-low cable fly|chest_l|delt_f|Pulling downward targets the lower chest.
+Push-up|chest_l|chest_u,delt_f,triceps,abs|Mid and lower chest, with the abs holding the body straight.
+Dip|chest_l,triceps|delt_f|Leaning forward shifts the work to the lower chest. Staying upright shifts it to the triceps.
+Dumbbell pullover|lats,chest_l|tri_long|Lats and the lower chest, with the long head of the triceps stretched overhead.
+Deadlift|hamstrings,glutes,lowerback|quads,traps,lats,forearms|The whole back of the body: hamstrings, glutes and the lower back (spinal erectors). Quads start the lift off the floor.
+Rack pull|lowerback,glutes,traps_u|hamstrings,forearms,upperback|The top half of a deadlift: lower back, glutes and upper traps.
+Pull-up|lats|biceps,brach,upperback,traps_m,reardelts,forearms|Lats lead. With the overhand grip the brachialis and brachioradialis take more of the arm work than the biceps.
+Chin-up|lats,biceps|brach,upperback,traps_m,reardelts,forearms|The underhand grip brings both heads of the biceps in strongly alongside the lats.
+Assisted pull-up|lats|biceps,brach,upperback,traps_m,reardelts,forearms|Same muscles as a pull-up: lats first, then the brachialis and biceps.
+Lat pulldown|lats|biceps,brach,upperback,reardelts,forearms|Lats lead, with the biceps and brachialis bending the elbow.
+Diverging lat pulldown|lats|biceps,brach,upperback,reardelts,forearms|Lats, with each arm free to follow its own path for a fuller squeeze.
+Wide-grip lat pulldown|lats|upperback,brach,reardelts,forearms|Lats and teres major (back width). The wide grip takes some of the work off the biceps.
+Close-grip lat pulldown|lats|biceps,brach,upperback,forearms|The close grip gives the lats a longer range of motion and uses more biceps.
+Neutral-grip lat pulldown|lats|biceps,brach,upperback,forearms|Lats, with the palms-facing grip putting the biceps, brachialis and brachioradialis in a strong position.
+Straight-arm pulldown|lats|tri_long,reardelts,abs|Isolates the lats, since the elbows stay straight. The long head of the triceps assists.
+Barbell row|lats,upperback|reardelts,biceps,lowerback,traps_m,forearms|Lats and upper back (rhomboids), with the lower back holding the position.
+Pendlay row|upperback,lats|reardelts,biceps,lowerback,traps_m|Upper back (rhomboids and mid traps) and lats, pulled from a dead stop each rep.
+Single-arm dumbbell row|lats,upperback|reardelts,biceps,forearms|Lats do most of the work when the elbow stays close to the body. Letting it flare out shifts work to the upper back.
+Seated cable row|upperback,lats|biceps,reardelts,traps_m,forearms|Upper back (rhomboids, mid traps) and lats.
+Wide-grip seated cable row|upperback,traps_m|reardelts,lats,biceps|Elbows flared with a wide grip: rhomboids, mid traps and rear delts (back thickness), with less lats.
+Diverging seated row|upperback,lats|biceps,reardelts,traps_m|Upper back and lats, each side moving on its own.
+T-bar row|upperback,lats|reardelts,biceps,lowerback,traps_m|Upper back (rhomboids, mid traps) and lats.
+Chest-supported row|upperback,lats|reardelts,biceps,traps_m|Upper back and lats, with the pad taking the lower back out of it.
+Machine row|upperback,lats|biceps,reardelts,traps_m|Upper back (rhomboids, mid traps) and lats.
+Inverted row|upperback,lats|biceps,reardelts,abs|Upper back and lats, with the abs holding the body straight.
+Face pull|reardelts|upperback,traps_m|Rear delts and the rotator cuff (the muscles that turn the arm outward), with the mid traps.
+Hyperextension|lowerback|glutes,hamstrings|Lower back (spinal erectors), with glutes and hamstrings.
+Good morning|hamstrings,lowerback|glutes|Hamstrings and lower back, loaded in the stretched position.
+Squat|quads,glutes|hamstrings,adductors,lowerback,abs|Quads and glutes. Going deeper uses more glutes and inner thighs.
+Front squat|quads|glutes,abs,upperback|The upright torso puts more on the quads, and the upper back works to hold the bar.
+Hack squat|quads|glutes,adductors|Quads, with the back supported.
+Smith machine squat|quads,glutes|hamstrings,adductors|Quads and glutes on a fixed bar path.
+Goblet squat|quads,glutes|abs,adductors|Quads and glutes, with the abs keeping the torso upright.
+Leg press|quads|glutes,hamstrings,adductors|Feet lower on the plate works the quads more. Feet higher works the glutes and hamstrings more.
+Romanian deadlift|hamstrings,glutes|lowerback,forearms|Hamstrings and glutes, worked in the stretch as the hips go back.
+Stiff-leg deadlift|hamstrings|glutes,lowerback|Hamstrings, with straighter knees and so a bigger stretch than the Romanian deadlift.
+Sumo deadlift|glutes,quads,adductors|hamstrings,lowerback,traps,forearms|The wide stance brings in the glutes, quads and inner thighs, with less lower back.
+Lunge|quads,glutes|hamstrings,adductors|Quads and glutes of the front leg. A longer step uses more glutes, a shorter step more quads.
+Walking lunge|quads,glutes|hamstrings,adductors,calves|Quads and glutes, one leg at a time.
+Bulgarian split squat|quads,glutes|hamstrings,adductors|Quads and glutes of the front leg, with a deep stretch at the bottom.
+Step-up|quads,glutes|hamstrings,calves|Quads and glutes of the stepping leg.
+Leg extension|quads||All four heads of the quads. It is one of the few exercises that works the rectus femoris (centre of the thigh) hard.
+Leg curl|hamstrings|gastro|Hamstrings, with the gastrocnemius (upper calf) helping to bend the knee.
+Seated leg curl|hamstrings|gastro|Hamstrings, worked in a longer, more stretched position than the lying version.
+Prone leg curl|hamstrings|gastro|Hamstrings, worked with the hips straight, so in a shorter position than the seated version.
+Hip thrust|glute_max|glute_med,hamstrings,quads|Gluteus maximus, worked hardest at the top of the movement.
+Glute bridge|glute_max|glute_med,hamstrings|Gluteus maximus, through a shorter range than the hip thrust.
+Hip abduction|glute_med|glute_max|Gluteus medius and minimus (the outer hip), with the upper part of the gluteus maximus.
+Hip adduction|adductors||Inner thighs (the adductors), which pull the legs together. They run from the groin down the inside of the thigh.
+Cable kickback|glute_max|glute_med,hamstrings|Gluteus maximus, one side at a time.
+Calf raise|gastro|soleus|Standing with a straight knee works the gastrocnemius (the upper, visible calf) hardest.
+Seated calf raise|soleus|gastro|A bent knee shifts the work to the soleus (the deeper, lower calf).
+Leg press calf raise|gastro|soleus|Straight knee, so mainly the gastrocnemius (the upper, visible calf).
+Overhead press|delt_f|delt_s,triceps,traps_u,chest_u|Front delts lead, with the side delts, triceps and upper chest.
+Dumbbell shoulder press|delt_f|delt_s,triceps,traps_u|Front delts lead. The side delts and triceps assist, more so with the elbows out wide.
+Arnold press|delt_f|delt_s,triceps,traps_u|Front delts, with the rotation bringing in the side delts.
+Machine shoulder press|delt_f|delt_s,triceps|Front delts, with the side delts and triceps.
+Smith machine shoulder press|delt_f|delt_s,triceps,traps_u|Front delts, with the side delts and triceps.
+Lateral raise|delt_s|delt_f,traps_u|Side delts (the lateral head), which give the shoulders their width.
+Cable lateral raise|delt_s|delt_f,traps_u|Side delts, with the cable keeping tension on at the bottom.
+Machine lateral raise|delt_s|traps_u|Side delts (the lateral head).
+Front raise|delt_f|chest_u,traps_u|Front delts in isolation, with the upper chest helping at the start.
+Rear delt fly|reardelts|upperback,traps_m|Rear delts, with the rhomboids and mid traps.
+Reverse pec deck|reardelts|upperback,traps_m|Rear delts. Squeezing the shoulder blades together brings in the rhomboids and mid traps.
+Cable rear delt fly|reardelts|upperback,traps_m|Rear delts, with constant cable tension.
+Upright row|delt_s,traps_u|delt_f,biceps,forearms|Side delts and upper traps. A wider grip puts more of the work on the delts.
+Shrug|traps_u|forearms|Upper traps, which lift the shoulder blades. The forearms hold the weight.
+Barbell curl|biceps|brach,forearms|Both heads of the biceps. A wider grip favours the short head, a narrower grip the long head.
+EZ-bar curl|biceps|brach,forearms|Both heads of the biceps, with the angled grip bringing in a little more brachialis.
+Dumbbell curl|biceps|brach,forearms|Both heads of the biceps. Turning the palm up as you lift works them harder.
+Incline dumbbell curl|bi_long|bi_short,brach,forearms|With the arms behind the body the long head (outer biceps, the peak) is stretched and does most of the work.
+Hammer curl|brach,forearms|bi_long|The palms-facing grip targets the brachialis (under the biceps) and the brachioradialis (top of the forearm). The long head of the biceps assists.
+Preacher curl|bi_short|bi_long,brach,forearms|With the arms in front of the body the short head (inner biceps) and the brachialis do most of the work, hardest at the bottom.
+Concentration curl|biceps|brach,forearms|Both heads of the biceps in strict isolation, with a strong squeeze at the top. The arm sits in front of the body, which leans it toward the short head.
+Cable curl|biceps|brach,forearms|Both heads of the biceps, with constant cable tension.
+Bayesian curl|bi_long|bi_short,brach|The arm starts behind the body, so the long head (outer biceps) is loaded in the stretch.
+Spider curl|bi_short|bi_long,brach|Arms in front of the body: short head (inner biceps), hardest at the top.
+Reverse EZ-bar curl|forearms,brach|biceps|The overhand grip targets the brachioradialis and wrist extensors (top of the forearm) and the brachialis. The biceps is at a disadvantage and only assists.
+Wrist curl|forearms||Wrist flexors (the inner forearm).
+Triceps pushdown|tri_lat|tri_long|With the arms at the sides the lateral and medial heads do most of the work. The long head assists.
+Rope pushdown|tri_lat|tri_long|Lateral and medial heads. Spreading the rope at the bottom adds to the squeeze.
+Skull crusher|tri_long|tri_lat|The long head (inner back of the arm) is stretched and worked hard, with the lateral and medial heads.
+Dumbbell overhead triceps extension|tri_long|tri_lat|Arms overhead stretch the long head (inner back of the arm), the biggest of the three heads.
+Cable overhead triceps extension|tri_long|tri_lat|Arms overhead stretch the long head (inner back of the arm), with constant cable tension.
+Close-grip bench press|triceps|chest,delt_f|All three heads of the triceps, with the chest and front delts assisting.
+Seated dip machine|triceps|chest_l,delt_f|All three heads of the triceps, with the lower chest and front delts assisting.
+Single-arm cable pushdown|tri_lat|tri_long|Lateral and medial heads, one arm at a time.
+Triceps dip|triceps|chest_l,delt_f|All three heads of the triceps when the body stays upright.
+Bench dip|triceps|delt_f,chest_l|All three heads of the triceps, with the front delts stretched.
+Triceps kickback|triceps||All three heads, with the hardest squeeze at full extension.
+Crunch|abs_u|abs_l|Rectus abdominis, with the upper part doing the most.
+Cable crunch|abs|obliques|Rectus abdominis, with added load.
+Machine crunch|abs||Rectus abdominis, with added load.
+Sit-up|abs|obliques|Rectus abdominis, with the hip flexors doing part of the lift.
+Hanging leg raise|abs_l|abs_u,obliques,forearms|Lower abs and hip flexors. Curling the pelvis up at the top is what works the abs.
+Lying leg raise|abs_l|abs_u|Lower abs and hip flexors. Keeping the lower back flat is what keeps the abs working.
+Knee raise|abs_l|abs_u,obliques|Lower abs and hip flexors, easier than the straight-leg version.
+Russian twist|obliques|abs|Obliques (the sides of the waist).
+Ab wheel rollout|abs|lats,delt_f|Rectus abdominis resisting the stretch, with the lats.
+Plank|abs|obliques,delt_f|The deep core holding still: rectus abdominis and transverse abdominis.
+Side plank|obliques|abs,delt_s,glute_med|Obliques of the lower side, with the gluteus medius holding the hips up.
+Woodchopper|obliques|abs,delt_f|Obliques, through rotation.
+Farmer's carry|forearms,traps_u|abs,obliques,glutes|Grip (forearms) and upper traps, with the core holding the body upright.
+Kettlebell swing|glutes,hamstrings|lowerback,delt_f,abs|Glutes and hamstrings, driven by the hip snap.`.split('\n').forEach(line => { const [name, p, sec, note] = line.split('|'); WORKED[slug(name)] = {p:p.split(',').filter(Boolean), s:sec.split(',').filter(Boolean), note}; });
+const GROUP_MUSCLES = {Chest:['chest'], Back:['lats','upperback'], Legs:['quads','glutes'], Shoulders:['shoulders'], Arms:['biceps','triceps'], Core:['abs'], Other:[]};
+function musclesOf(id){              // exercises you added yourself fall back to their group
+  if (WORKED[id]) return WORKED[id];
+  const ex = exById(id);
+  return {p:(ex && GROUP_MUSCLES[ex.group]) || [], s:[], guess:true};
+}
+/* One half of an athletic figure is drawn and mirrored. E = ellipse cx,cy,rx,ry,rotation; R = rounded rect x,y,w,h,r; else a path.
+   The outline paths are left open at the centre line so mirroring leaves no seam. */
+const BODY_HEAD = 'M100,7 C109.5,7 113.5,15 113.5,24.5 C113.5,31 111.5,36.5 108.5,40 C106.2,42.8 103,44.5 100,45';
+const BODY_OUTLINE = 'M100,40 L107,41 C107,47 108,50 110,52 C118,55.5 128,57.2 136,61.5 C147,61.9 155.5,67.6 157,77.9 C159.5,90 162,100.4 164,110.8 C166,121.1 168.5,129.8 169.5,138.4 C173.5,150.5 176.5,167.8 176.5,183.4 C177.5,190.3 179.5,198.7 180.5,207.7 C181.5,216.7 175.5,222.3 171.5,219 C168.5,214.5 166,205.5 164.5,196.5 C162,179.9 157.5,159.2 153,145.3 C150,136.7 147,126.3 146,116 C145,107.3 142,100.4 138,96.9 C136,110.8 131,128 127,145.3 C125,155.7 126,166.1 130,178.2 C135.5,192 138,216.7 135.5,239.2 C132,257.2 130,268.4 129,279.6 C132,293.1 133,311.1 131,326.8 C129,344.8 125,358.3 124,371.8 C125,378.5 131,385.3 133,389.8 L113,392 C112,385.3 113,378.5 113,371.8 C111,351.6 108,329.1 109,308.9 C110,295.4 111,286.4 110,277.4 C108,250.4 104,216.7 101,192';
+const DELT_IN = 'M133,62.8 C140,61.9 145,64.1 147,69.3 C148,79.7 147,88.3 145,95.2 C141,91.8 138.5,86.6 137.5,81.4 C136.5,74.5 134.5,68.4 133,62.8 Z', DELT_OUT = 'M148.6,67.6 C153.5,70.1 155.8,74.5 156.4,79.7 C156.9,86.6 154.5,93.5 150.5,97.8 C150,88.3 149.8,76.2 148.6,67.6 Z';
+const BODY = {
+  front: [['traps_u','M109.5,53.3 C116,55.9 124,57.6 130.5,60.6 L114.5,62.4 C112,59.3 110,56.3 109.5,53.3 Z'], ['delt_f',DELT_IN], ['delt_s',DELT_OUT],
+    ['chest_u','M102,65 C112,62.8 123,62.8 130.5,64.5 C133.5,68 134.8,71.9 135.3,76.2 C124,76.6 112,78.4 102,80.1 Z'],
+    ['chest_l','M102,82.2 C112,80.5 125,79 135.6,78.6 C136.8,84.8 135.5,91.3 131.5,95.6 C122,100.8 110,100.4 102,98.7 Z'],
+    ['bi_short','E150.4,112.5,3.7,15.1,-8'], ['bi_long','E158.5,111.2,3.7,15.1,-8'], ['brach','E164.2,129.2,2.4,6.6,-8'],
+    ['forearms','E167.4,165.2,6.4,19.9,-9'],
+    ['abs_u','R102,103.9,10.5,12.5,4'], ['abs_u','R102,118.5,10.5,12.5,4'], ['abs_l','R102,133.2,10.5,13.8,4'], ['abs_l','M102,149.7 L112.5,149.7 C112.5,164.3 108,177.3 102,185.1 Z'],
+    ['obliques','M115.5,104.3 C122,102.6 130,100.8 135,99.1 C133,114.2 129,129.8 125.3,145.3 C124.3,154 124.8,162.6 126.8,171.3 L115.5,177.3 Z'],
+    ['quads','M115.4,192.2 C121,189.2 126.5,185.9 131,182.5 C136.5,199.9 136.5,225.7 133,245.9 C130.5,259.4 128,268.4 127,275.1 L113.5,275.1 C112.2,270 111.6,265 111.8,260.5 C113.4,250 115.2,240 115.8,228 C116.2,216 116,203 115.4,192.2 Z'],
+    ['adductors','M102.6,195.2 C106,195.6 110,194.6 113.4,193 C114.6,206 114.2,222 112.8,238 C112.2,246 111.4,254 110.2,261 C108.6,247 105.2,222 102.6,195.2 Z'],
+    ['shin','M118.8,289.3 C121.4,287.2 124.8,287.3 127.8,289.8 C130.8,303.2 130.8,317.8 128.8,331.3 C126.5,345.9 124,356 122,363.9 L121,363.9 C120.5,340 119.8,314 118.8,289.3 Z'],
+    ['gastro','M111.4,291 C113.2,289.7 114.8,289.1 116.1,289.2 C116.7,299 116.6,309.5 115.7,319.3 C113.6,318.4 112,316.4 111.2,313.4 C110.6,306 110.7,298.5 111.4,291 Z'],
+    ['soleus','M111.3,318.2 C112.4,320.8 114,322.5 115.8,323.2 C116.4,336 117.4,349 118.6,361.5 L116.4,363.5 C114.4,349 112.2,334 111.3,318.2 Z']],
+  back: [['traps_u','M102,45 L106.3,45.5 C108,50 110,52.9 112,54 C119,56.6 126,58.3 132.3,61.5 C126,64.1 119,66.7 113,68.9 L102,67.1 Z'],
+    ['traps_m','M102,69.5 L112,71.5 C109.5,83.1 106,94.3 102,103.9 Z'],
+    ['reardelts',DELT_IN], ['delt_s',DELT_OUT],
+    ['upperback','M115,72.3 C121,69.7 126,68 130.3,66.1 C131.8,73.6 133.2,82.2 134,90.9 C126,93 118,93.5 110.5,91.8 C112.3,84.8 114,78.4 115,72.3 Z'],
+    ['lats','M109.5,94.3 C118,96.1 127,95.6 134.5,93.9 L137,97.4 C135,110.8 131,128 126.6,143.2 C125.8,146.5 125.6,148.5 125.7,150 C123.4,153 121.4,156 119.6,159.6 C115.5,145 111,130.5 106.4,116.5 L105.4,105.6 C107,101.8 108.3,98 109.5,94.3 Z'],
+    ['lowerback','M102,107 C105.6,120 110.2,136 114.6,152 C115.8,156.5 116.9,160.5 117.6,164 C117.8,167.5 117.8,171 117.7,174.1 L102,176.4 Z'],
+    ['obliques','M125.6,152.6 C125.4,159.5 125.8,166 126.8,172.6 L119.8,173.8 C119.7,170.5 119.7,167 119.9,164.2 C121.4,160 123.3,156 125.6,152.6 Z'],
+    ['tri_long','E150.5,111.6,3.8,16,-8'], ['tri_lat','E158.7,110.3,3.8,16,-8'], ['forearms','E167.4,165.2,6.4,19.9,-9'],
+    ['glute_med','M117,177 C121.5,176.6 125.5,176.1 128.8,175.6 C131.6,180.8 133.2,187 133.6,193.5 C127.5,189.5 121.5,184 117,177 Z'],
+    ['glute_max','M102,179 C106.5,178.3 110.5,177.8 114.6,177.4 C119.5,185.5 126.5,192 133.7,196.2 C134,201 133,206 131,210 C124,219 110,219 102,212.8 Z'],
+    ['adductors','M105.3,216.8 C107.5,218 110,218.8 112.4,219.2 C113.4,230 113.2,242 111.8,252 C111.4,256 110.8,260 110.2,263 C108.6,249 106.2,233 105.3,216.8 Z'],
+    ['hamstrings','M114.4,222.4 C120.3,222.6 126.3,220.1 131,215.6 C134.8,232.4 133,252.7 129,272.9 L113.5,272.9 C112.5,268.5 112,264.5 112.2,260.5 C113.6,251 115,241 115.1,233 C115.1,229 114.9,225.5 114.4,222.4 Z'],
+    ['gastro','M111.5,286.9 C116,282.4 125,282.4 129,286.9 C132.4,298 132.2,310 129.6,321 C124.5,327 116.5,327 111.4,321 C109.2,310 109.5,298 111.5,286.9 Z'],
+    ['soleus','M112,324.6 C117,329.6 124,329.6 129,324.6 C128,335 125.5,347 123.6,358 L116.6,358 C114.6,347 113,336 112,324.6 Z']]
+};
+function bodySVG(side, m){
+  const P = partsOf(m.p), Sx = partsOf(m.s);
+  const shape = (d, cls) => {
+    if (d[0] === 'E'){ const [cx,cy,rx,ry,rot] = d.slice(1).split(','); return `<ellipse class="${cls}" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})"/>`; }
+    if (d[0] === 'R'){ const [x,y,w,h,r] = d.slice(1).split(','); return `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`; }
+    return `<path class="${cls}" d="${d}"/>`;
+  };
+  const fill = `<path class="bsil" d="${BODY_OUTLINE}"/><path class="bsil" d="${BODY_HEAD}"/>`, edge = `<path class="bout" d="${BODY_OUTLINE.replace('M100,40 L107,41 C107,47 108,50 110,52', 'M106.6,42.4 C106.9,47 108,50 110,52')}"/><path class="bout" d="${BODY_HEAD}"/>`;
+  const half = fill + BODY[side].map(([k, d]) => shape(d, 'bm' + (P.includes(k) ? ' pri' : Sx.includes(k) ? ' sec' : ''))).join('') + edge;
+  const hit = set => [...new Set(BODY[side].filter(([k]) => set.includes(k)).map(([k]) => MUSCLE_NAMES[k]))];
+  const label = `${side === 'front' ? 'Front' : 'Back'} of the body. Primary: ${hit(P).join(', ') || 'none on this side'}. Secondary: ${hit(Sx).join(', ') || 'none on this side'}.`;
+  return `<svg viewBox="12 2 176 396" role="img" aria-label="${label}">${half}<g transform="translate(200 0) scale(-1 1)">${half}</g></svg>`;
+}
 const noteOf = e => (e.note || '').trim();
 function entryBlocks(ses){          // read-only exercise list for one day
   return (noteOf(ses) ? `<p class="cmt daycmt">“${esc(noteOf(ses))}”</p>` : '') + ses.entries.map(e => {
@@ -489,7 +1021,7 @@ const now = new Date();
 const ui = {
   tab:'log', date:todayKey(),
   cal:{y:now.getFullYear(), m:now.getMonth()}, sel:todayKey(),
-  ex:null, range:3, metric:'w', sheet:null, week:null
+  ex:null, mx:null, range:3, metric:'w', sheet:null, week:null
 };
 const view = document.getElementById('view');
 const sheetEl = document.getElementById('sheet');
@@ -504,7 +1036,7 @@ const ICON = {
 
 function render(){
   document.querySelectorAll('nav.tabs button').forEach(b => b.dataset.tab === ui.tab ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
-  view.innerHTML = ui.tab === 'log' ? logView() : ui.tab === 'weeks' ? weeksView() : ui.tab === 'cal' ? calView() : progView();
+  view.innerHTML = ui.tab === 'log' ? logView() : ui.tab === 'weeks' ? weeksView() : ui.tab === 'cal' ? calView() : ui.tab === 'musc' ? muscView() : progView();
   view.querySelectorAll('textarea.note').forEach(grow);
   const chip = view.querySelector('.wchips [aria-pressed="true"]'); if (chip) chip.scrollIntoView({inline:'center', block:'nearest'});
 }
@@ -555,8 +1087,10 @@ function logView(){
     const prev = history(e.exId).filter(x => x.key < k).pop();
     h += `<section class="card entry" data-i="${i}">
       <div class="entry-head"><h3>${esc(exName(e.exId))}</h3>${deltaBadge(e, prev)}${entries.length > 1 ? `<button class="grip" aria-label="Move ${esc(exName(e.exId))}. Drag, or use the up and down arrow keys">${ICON.grip}</button>` : ''}</div>
+      <div class="entry-info"><div>
       <p class="target">${planLine(type, e.exId)}</p>
       <p class="last">${prev ? `Last time, ${shortDate(prev.key)}: ${esc(summary(prev.sets, e.exId).join(', then '))}${prev.note ? `<br>“${esc(prev.note)}”` : ''}` : 'First time logging this one'}</p>
+      </div>${FIGMAP[e.exId] ? `<button class="figbtn" data-act="show-musc" data-id="${esc(e.exId)}" aria-label="Show the muscles ${esc(exName(e.exId))} works">${figSVG(e.exId)}</button>` : ''}</div>
       <div class="sets">${e.sets.map((s, j) => `
         <div class="set" data-s="${j}">
           <span class="n">${j+1}</span>
@@ -634,6 +1168,33 @@ function weeksView(){
       ${entryBlocks(ses)}</div>`;
   }
   return h;
+}
+
+/* ================= muscles ================= */
+function muscView(){
+  let id = ui.mx && exById(ui.mx) ? ui.mx : null;
+  if (!id){                           // start on today's first exercise, else the one logged most recently
+    const ses = S.sessions[ui.date], used = lastUsed(), ids = Object.keys(used);
+    id = ses && ses.entries.length ? ses.entries[0].exId : ids.length ? ids.sort((a,b) => used[a] < used[b] ? 1 : -1)[0] : 'bench-press';
+    ui.mx = id;
+  }
+  const m = musclesOf(id), names = list => list.map(k => `<span>${MUSCLE_NAMES[k]}</span>`).join('');
+  return `<p class="sub" style="color:var(--muted);font-size:14px;font-weight:500">Muscles worked</p>
+    <button class="picker-btn" data-act="pick-musc"><span>${esc(exName(id))}</span>${ICON.down}</button>
+    ${FIGMAP[id] ? `<div class="card figcard">${figSVG(id)}</div>` : ''}
+    <div class="card">
+      <div class="bodies">
+        <figure>${bodySVG('front', m)}<figcaption>Front</figcaption></figure>
+        <figure>${bodySVG('back', m)}<figcaption>Back</figcaption></figure>
+      </div>
+      <div class="legend"><span><i class="pri"></i>Primary</span><span><i class="sec"></i>Secondary</span></div>
+    </div>
+    <div class="card mlist">
+      <h2>Primary</h2><div class="mchips pri">${names(m.p) || '<em>None listed</em>'}</div>
+      <h2>Secondary</h2><div class="mchips sec">${names(m.s) || '<em>None</em>'}</div>
+      ${m.note ? `<h2>What it targets</h2><p class="mdetail">${esc(m.note)}</p>` : ''}
+      ${m.guess ? '<p class="mnote">This is an exercise you added, so the muscles are a guess from its group.</p>' : ''}
+    </div>`;
 }
 
 /* ================= calendar ================= */
@@ -848,10 +1409,10 @@ function openSheet(s){ ui.sheet = s; renderSheet(); sheetEl.classList.add('open'
 function closeSheet(){ ui.sheet = null; sheetEl.classList.remove('open'); sheetEl.innerHTML = ''; document.body.style.overflow = ''; }
 function renderSheet(){
   const s = ui.sheet; if (!s) return;
-  const title = s.type === 'settings' ? 'Settings' : s.type === 'plan' ? 'Training plan' : s.mode === 'prog' ? 'Show progress for' : 'Add exercise';
+  const title = s.type === 'settings' ? 'Settings' : s.type === 'plan' ? 'Training plan' : s.mode === 'prog' ? 'Show progress for' : s.mode === 'musc' ? 'Show muscles for' : 'Add exercise';
   let body = '';
   if (s.type === 'picker')
-    body = `<input class="search" type="search" placeholder="${s.mode === 'prog' ? 'Search your exercises' : 'Search or type a new exercise'}" autocomplete="off" autocorrect="off" aria-label="Search exercises"><div id="picklist">${pickList()}</div>`;
+    body = `<input class="search" type="search" placeholder="${s.mode === 'prog' ? 'Search your exercises' : s.mode === 'musc' ? 'Search exercises' : 'Search or type a new exercise'}" autocomplete="off" autocorrect="off" aria-label="Search exercises"><div id="picklist">${pickList()}</div>`;
   else if (s.type === 'plan') body = planBody();
   else {
     const days = Object.keys(S.sessions).filter(hasWorkout).sort();
@@ -887,6 +1448,7 @@ function pickList(){
   const ses = S.sessions[ui.date], pref = (ses && ses.type && TYPE_GROUPS[ses.type.split(' ')[0]]) || [];
   for (const g of [...pref, ...GROUPS.filter(x => !pref.includes(x))]) h += block(g, S.exercises.filter(e => e.group === g && match(e)));
   const typed = (s.q || '').trim();
+  if (s.mode === 'musc') return h || `<div class="empty">No exercise matches.</div>`;
   if (typed && words.length && !S.exercises.some(e => squash(e.name) === squash(typed)))
     h += `<div class="create"><p>Add “${esc(typed)}” as a new exercise under:</p><div class="chips">${GROUPS.map(g => `<button data-act="create" data-g="${g}">${g}</button>`).join('')}</div></div>`;
   return h;
@@ -998,6 +1560,8 @@ function onAct(e){
     case 'open-day': ui.date = b.dataset.k; go('log'); break;
     case 'to-log': go('log'); break;
     case 'pick-prog': openSheet({type:'picker', mode:'prog', q:''}); break;
+    case 'show-musc': ui.mx = b.dataset.id; go('musc'); break;
+    case 'pick-musc': openSheet({type:'picker', mode:'musc', q:''}); break;
     case 'range': ui.range = +b.dataset.n; render(); break;
     case 'metric': ui.metric = b.dataset.m; render(); break;
     case 'close': closeSheet(); break;
@@ -1023,7 +1587,9 @@ function onAct(e){
       save(); render(); break;
     }
     case 'choose':
-      if (ui.sheet.mode === 'prog'){ ui.ex = b.dataset.id; closeSheet(); render(); } else addExercise(b.dataset.id);
+      if (ui.sheet.mode === 'prog'){ ui.ex = b.dataset.id; closeSheet(); render(); }
+      else if (ui.sheet.mode === 'musc'){ ui.mx = b.dataset.id; closeSheet(); render(); scrollTo(0,0); }
+      else addExercise(b.dataset.id);
       break;
     case 'create': {
       const name = ui.sheet.q.trim().replace(/\s+/g,' ');
