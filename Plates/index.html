@@ -26,7 +26,7 @@
   --tabh: 58px;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%; min-height:calc(100% + env(safe-area-inset-top))}
 body{
   margin:0; background:var(--bg); color:var(--ink);
   font:16px/1.4 var(--text);
@@ -574,8 +574,15 @@ function logView(){
   h += `<button class="primary addex" data-act="add-ex">Add exercise</button>`;
   return h;
 }
+const isAssist = id => /^assisted\b/i.test(exName(id));
+const leastHelp = sets => { const w = valid(sets).map(x => x.w || 0).filter(v => v > 0); return w.length ? Math.min(...w) : 0; };
 function deltaBadge(e, prev){        // "+2 kg" when today's heaviest set beats last time
   if (!prev) return '';
+  if (isAssist(e.exId)){              // assisted lifts: the weight is help from the machine, so less is the progress
+    const a = leastHelp(e.sets), b = leastHelp(prev.sets);
+    if (!a || !b || a >= b) return '';
+    return `<span class="delta">${show(Math.round((b - a) * 100) / 100)} ${S.unit} less help</span>`;
+  }
   const top = sets => Math.max(0, ...valid(sets).map(x => x.w || 0)), a = top(e.sets), b = top(prev.sets);
   if (!a || !b || a <= b) return '';   // only show gains: a day in progress starts at the lighter first set
   const d = Math.round((a - b) * 100) / 100;
@@ -670,7 +677,7 @@ function calView(){
 const RANGES = [[1,'1M'],[3,'3M'],[6,'6M'],[9,'9M'],[12,'1Y']];
 const reps = x => x.sets.filter(s => s.r > 0);
 const METRICS = [
-  {id:'w', name:'Top weight', color:'--red', unit:() => unitOf(ui.ex), f:x => Math.max(...x.sets.map(s => s.w || 0)), needsWeight:true},
+  {id:'w', get name(){ return isAssist(ui.ex) ? 'Least assistance' : 'Top weight'; }, color:'--red', unit:() => unitOf(ui.ex), f:x => isAssist(ui.ex) ? leastHelp(x.sets) : Math.max(...x.sets.map(s => s.w || 0)), needsWeight:true},
   {id:'r', name:'Reps per set', color:'--blue', unit:() => 'avg', f:x => reps(x).length ? Math.round(reps(x).reduce((a,s) => a + s.r, 0) / reps(x).length * 10) / 10 : null},
   {id:'s', name:'Sets', color:'--yellow', unit:() => '', f:x => x.sets.length},
   {id:'v', name:'Volume', color:'--green', unit:() => unitOf(ui.ex), f:x => reps(x).length ? Math.round(reps(x).reduce((a,s) => a + (s.w || 0) * s.r, 0)) : null, needsWeight:true}
@@ -748,7 +755,7 @@ function chartCard(M, pts, t0, t1){
     : `${diff > 0 ? 'Up' : 'Down'} ${tick(Math.abs(diff))}${unitTxt} since ${shortDate(first.key)}`;
   CH[M.id] = {pts, unit:u, tick};
   return `<div class="card chartcard" data-chart="${M.id}">
-    <div class="chead"><div><p class="cname">${M.name}, <span class="when">${shortDate(last.key)}</span></p><p class="val"><b>${tick(last.v)}</b><small> ${u}</small></p></div><span class="delta${diff < 0 || pts.length < 2 || !diff ? ' down' : ''}">${change}</span></div>
+    <div class="chead"><div><p class="cname">${M.name}, <span class="when">${shortDate(last.key)}</span></p><p class="val"><b>${tick(last.v)}</b><small> ${u}</small></p></div><span class="delta${pts.length > 1 && (M.id === 'w' && isAssist(ui.ex) ? diff < 0 : diff > 0) ? '' : ' down'}">${change}</span></div>
     <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${M.name} over time. ${change}.">${g}</svg>
   </div>`;
 }
