@@ -1,5 +1,5 @@
 // Offline support: serve the saved copy instantly, refresh it in the background.
-const CACHE = 'plates-v14';
+const CACHE = 'plates-v15';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

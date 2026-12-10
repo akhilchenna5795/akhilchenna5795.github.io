@@ -310,7 +310,6 @@ body::before{content:""; position:fixed; top:0; left:0; right:0; height:env(safe
 .flp{stroke:var(--accent); stroke-width:6; stroke-linecap:round}
 .entry-info{display:flex; gap:10px; align-items:flex-start}
 .entry-info > div{flex:1; min-width:0}
-.figbtn{flex:none; width:104px; margin-top:4px; border-radius:12px}
 .figcard{padding:10px}
 .figcard .fig{max-height:30vh; background:none}
 .bodies{display:grid; grid-template-columns:1fr 1fr; gap:6px}
@@ -504,33 +503,33 @@ const FIGS = {
   pressInc: {a:{...INCL, elbow:[86,90], hand:[86,66]}, b:{elbow:[86,54], hand:[98,34]}, kit:INCLKIT},
   pressSeat:{a:{...SEAT, elbow:[90,82], hand:[112,72]}, b:{elbow:[116,72], hand:[138,68]}, kit:[...SEATKIT,[150,138,150,40]], lever:[150,44]},
   ohp:      {a:{...SEAT, elbow:[102,82], hand:[104,58]}, b:{elbow:[98,40], hand:[98,17]}, kit:SEATKIT},
-  pushup:   {a:{hip:[112,104], sh:[74,96], hand:[72,136], foot:[172,134]}, b:{hip:[112,122], sh:[74,124]}, eb:-1},
+  pushup:   {a:{hip:[112,108], sh:[74,92], hand:[82,136], foot:[172,134]}, b:{hip:[107,126.5], sh:[67,122]}, eb:-1, kb:1},
   dip:      {a:{hip:[100,78], sh:[100,40], hand:[100,84], foot:[90,116]}, b:{hip:[99,99], sh:[95,63], foot:[86,128]}, kit:[[84,86,116,86],[90,86,90,138],[110,86,110,138]], scale:.92},
   armPull:  {a:{...ST, hand:[144,24]}, b:{hand:[112,76]}, cable:[150,4]},
   rowSeat:  {a:{hip:[84,112], sh:[98,78], hand:[136,96], foot:[146,120]}, b:{sh:[82,74], hand:[104,96]}, kit:[[64,118,100,118],[82,118,82,138],[150,96,150,130],[176,92,176,138]], cable:[176,96]},
   rowBent:  {a:{...BENT, hand:[122,116]}, b:{hand:[112,90]}},
-  rowInv:   {a:{hip:[120,120], sh:[86,112], hand:[92,68], foot:[164,134]}, b:{hip:[122,104], sh:[90,86]}, kit:[[70,68,114,68],[74,68,74,138]], eb:-1},
-  deadlift: {a:{hip:[80,98], sh:[114,76], hand:[112,120], foot:[100,136]}, b:{...ST, hand:[104,79]}},
-  rdl:      {a:{hip:[84,82], sh:[122,72], hand:[120,114], foot:[100,136]}, b:{...ST, hand:[104,79]}},
-  goodm:    {a:{hip:[86,82], sh:[122,70], hand:[127,71], foot:[100,136]}, b:{...ST, hand:[105,35]}, loadAt:'sh'},
-  hyper:    {a:{foot:[62,136], hip:[98,98], sh:[130,116], hand:[120,104]}, b:{sh:[134,80], hand:[124,68]}, kit:[[58,138,102,106],[86,138,102,106]]},
+  rowInv:   {a:{hip:[111,127], sh:[76,122], hand:[99,81], foot:[176,136]}, b:{hip:[120.5,101], sh:[90.5,82.5]}, kit:[[99,81,99,138],[88,139,110,139]]},
+  deadlift: {a:{hip:[77,93], sh:[111,76], hand:[110,122], foot:[100,136]}, b:{...ST, hand:[104,79]}},
+  rdl:      {a:{hip:[78,76], sh:[115,66], hand:[113,111.5], foot:[100,136]}, b:{...ST, hand:[104,79]}},
+  goodm:    {a:{hip:[78,76], sh:[115,66], hand:[120,68], foot:[100,136]}, b:{...ST, hand:[105,35]}, loadAt:'sh'},
+  hyper:    {a:{foot:[62,136], hip:[106,88], sh:[137,110], hand:[125.5,105.5]}, b:{sh:[140.5,72], hand:[131,80]}, kit:[[101,106,113,93],[107,100,107,138],[58,139,113,139],[55,130,63,140]], eb:-1},
   squat:    {a:{...ST, hand:[105,36]}, b:{hip:[84,104], sh:[104,70], hand:[109,73]}, loadAt:'sh'},
   goblet:   {a:{...ST, hand:[110,48]}, b:{hip:[84,104], sh:[104,70], hand:[114,84]}},
   lunge:    {a:{hip:[100,76], sh:[100,38], hand:[102,84], foot:[124,136], foot2:[74,136]}, b:{hip:[100,98], sh:[100,60], hand:[102,106]}, kb2:-1},
   stepup:   {a:{hip:[96,80], sh:[98,42], hand:[100,88], foot:[128,118], foot2:[84,136]}, b:{hip:[126,56], sh:[126,18], hand:[128,64], foot2:[122,118]}, kit:[[112,122,152,122],[112,122,112,138],[152,122,152,138]], scale:.88, kb2:-1},
-  legpress: {a:{hip:[78,140], sh:[54,108], hand:[84,146], foot:[112,112]}, b:{foot:[128,96]}, kit:[[40,96,66,148],[66,148,96,152],[96,160,176,64]], loadAt:'foot', kb:1},
-  legpressCalf:{a:{hip:[78,140], sh:[54,108], hand:[84,146], foot:[125,99]}, b:{foot:[130,94]}, kit:[[40,96,66,148],[66,148,96,152],[96,160,176,64]], loadAt:'foot', kb:1},
+  legpress: {a:{hip:[78,130], sh:[54,98], hand:[84,136], foot:[112,102]}, b:{foot:[128,86]}, kit:[[40,86,66,138],[66,138,94,139],[104,140,176,54]], loadAt:'foot'},
+  legpressCalf:{a:{hip:[78,130], sh:[54,98], hand:[84,136], foot:[125,89]}, b:{foot:[130,84]}, kit:[[40,86,66,138],[66,138,94,139],[104,140,176,54]], loadAt:'foot'},
   legext:   {a:{hip:[84,98], sh:[76,62], hand:[94,100], foot:[118,134]}, b:{foot:[150,100]}, kit:[[70,104,112,104],[90,104,90,138],[70,104,62,60]], loadAt:'foot'},
   legcurl:  {a:{hip:[84,98], sh:[76,62], hand:[94,100], foot:[150,100]}, b:{foot:[120,134]}, kit:[[70,104,112,104],[90,104,90,138],[70,104,62,60]], loadAt:'foot'},
-  legcurlProne:{a:{sh:[62,96], hip:[100,98], hand:[50,110], foot:[166,100]}, b:{foot:[136,64]}, kit:[[44,106,134,106],[60,106,60,138],[120,106,120,138]], kb:1, loadAt:'foot'},
-  thrust:   {a:{sh:[74,98], hip:[104,124], hand:[108,116], foot:[140,136]}, b:{hip:[108,98], hand:[112,90]}, kit:[[50,102,80,102],[58,102,58,138],[74,102,74,138]], loadAt:'hip'},
-  bridge:   {a:{sh:[68,127], hip:[104,129], hand:[92,133], foot:[138,136]}, b:{hip:[106,105]}},
+  legcurlProne:{a:{sh:[62,96], hip:[100,98], hand:[50,110], foot:[166,100]}, b:{foot:[136,64]}, kit:[[44,106,134,106],[60,106,60,138],[120,106,120,138]], kb:1, eb:-1, loadAt:'foot'},
+  thrust:   {a:{sh:[74,98], hip:[104,124], hand:[108,116], foot:[140,136]}, b:{hip:[108,98], hand:[112,90]}, kit:[[50,102,80,102],[58,102,58,138],[74,102,74,138]], loadAt:'hip', eb:-1},
+  bridge:   {a:{sh:[68,127], hip:[104,129], hand:[113,132], foot:[138,136]}, b:{hip:[106,105], sh:[68,125]}},
   calf:     {a:{...ST, hand:[104,79]}, b:{hip:[100,63], sh:[100,25], hand:[104,71], foot:[100,128]}, kit:[[88,139,116,139]]},
   calfSeat: {a:{...SEAT, hand:[112,98]}, b:{foot:[136,127]}, kit:[...SEATKIT,[126,139,148,139]], loadAt:'knee'},
   raise:    {a:{...ST, hand:[104,79]}, b:{hand:[144,40]}},
   facepull: {a:{...ST, hand:[142,44]}, b:{hand:[112,36]}, cable:[184,40], eb:-1},
   shrug:    {a:{...ST, hand:[104,79]}, b:{sh:[100,26], hand:[104,72]}},
-  upright:  {a:{...ST, hand:[108,79]}, b:{hand:[108,40]}, eb:-1},
+  upright:  {a:{...ST, elbow:[99,57], hand:[108,79]}, b:{elbow:[111,25], hand:[108,41]}},
   curl:     {a:{...ST, elbow:[101,57], hand:[106,79]}, b:{hand:[113,39]}},
   curlCable:{a:{...ST, elbow:[101,57], hand:[106,79]}, b:{hand:[113,39]}, cable:[164,138]},
   preacher: {a:{hip:[98,100], sh:[102,64], foot:[136,136], elbow:[122,84], hand:[140,96]}, b:{hand:[124,62]}, kit:[[84,106,116,106],[100,106,100,138],[112,72,134,98],[124,98,124,138]]},
@@ -538,22 +537,22 @@ const FIGS = {
   pushdown: {a:{...ST, elbow:[102,57], hand:[120,46]}, b:{hand:[108,78]}, cable:[124,4]},
   ohext:    {a:{...SEAT, elbow:[96,38], hand:[80,48]}, b:{hand:[97,16]}, kit:SEATKIT},
   skull:    {a:{...BENCH, elbow:[76,72], hand:[56,80]}, b:{hand:[77,50]}, kit:BENCHKIT},
-  pullover: {a:{...BENCH, hand:[38,92]}, b:{hand:[77,51]}, kit:BENCHKIT},
+  pullover: {a:{...BENCH, hand:[30,93]}, b:{hand:[77,51]}, kit:BENCHKIT},
   kickback: {a:{...BENT, elbow:[98,74], hand:[102,96]}, b:{hand:[76,72]}},
   dipSeat:  {a:{...SEAT, elbow:[82,72], hand:[106,78]}, b:{elbow:[100,84], hand:[106,106]}, kit:[...SEATKIT,[140,138,140,60]], lever:[140,70]},
   wrist:    {a:{hip:[98,100], sh:[106,66], foot:[136,136], elbow:[114,96], hand:[134,102]}, b:{hand:[134,93]}, kit:[[84,106,116,106],[100,106,100,138]]},
   crunch:   {a:{hip:[104,129], sh:[68,128], hand:[60,120], foot:[138,136]}, b:{sh:[76,110], hand:[72,98]}},
   situp:    {a:{hip:[104,129], sh:[68,128], hand:[60,120], foot:[138,136]}, b:{sh:[96,96], hand:[96,82]}},
   crunchSeat:{a:{...SEAT, hand:[98,50]}, b:{sh:[110,70], hand:[118,60]}, kit:SEATKIT},
-  legraise: {a:{sh:[60,128], hip:[98,129], hand:[84,133], foot:[164,130]}, b:{foot:[112,66]}},
+  legraise: {a:{sh:[60,128], hip:[98,129], hand:[105,132], foot:[164,130]}, b:{foot:[112,66]}},
   hangraise:{a:{...HANG, hand:[100,12], foot:[102,160]}, b:{foot:[162,96]}, kit:HANGKIT, scale:.8, dy:-18},
   kneeraise:{a:{...HANG, hand:[100,12], foot:[102,160]}, b:{foot:[130,112]}, kit:HANGKIT, scale:.8, dy:-18},
-  plank:    {a:{sh:[74,106], hip:[112,110], hand:[96,134], foot:[172,134]}, b:{hip:[112,113]}},
-  wheel:    {a:{hip:[112,108], sh:[84,104], hand:[96,134], foot:[172,134]}, b:{hip:[124,122], sh:[100,122], hand:[142,134]}},
+  plank:    {a:{sh:[74,108], hip:[111,111], elbow:[77,131], hand:[54,133], foot:[174,134]}, b:{hip:[111,113]}, kb:1},
+  wheel:    {a:{hip:[136,101], sh:[101,86], hand:[97,132], knee:[140,134], foot:[172,131]}, b:{hip:[110,120], sh:[74,113], hand:[36,132]}, eb:-1},
   carry:    {a:{...ST, hand:[104,79]}, b:{hip:[100,69], sh:[100,31], hand:[104,77]}},
-  swing:    {a:{hip:[86,84], sh:[118,72], hand:[98,108], foot:[100,136]}, b:{...ST, hand:[142,44]}},
-  kick:     {a:{...ST, hand:[124,58], foot2:[104,136]}, b:{sh:[106,35], foot:[58,116]}, kit:[[132,138,132,40]], kb:1, cableFoot:[132,132]},
-  sidePlank:{a:{sh:[74,106], hip:[112,110], hand:[77,61], foot:[172,134]}, b:{hip:[112,114]}, prop:[[74,106,74,131],[74,131,97,134]]},
+  swing:    {a:{hip:[84,80], sh:[118,64], hand:[96,104], foot:[100,136]}, b:{...ST, hand:[146,37]}},
+  kick:     {a:{...ST, hand:[124,58], foot2:[104,136]}, b:{sh:[106,35], foot:[54,118]}, kit:[[132,138,132,40]], cableFoot:[132,132]},
+  sidePlank:{a:{sh:[74,106], hip:[112,112], hand:[77,61], foot:[175,134]}, b:{hip:[112,117]}, prop:[[74,106,74,131],[74,131,60,134]]},
   pressDec: {a:{hip:[110,90], sh:[74,106], foot:[146,112], elbow:[86,118], hand:[85,94]}, b:{elbow:[81,84], hand:[80,62]}, kit:[[54,121,130,90],[64,118,64,138],[122,94,122,138]]},
   pressSmith:{a:{...BENCH, elbow:[88,108], hand:[82,84]}, b:{elbow:[84,74], hand:[82,51]}, kit:[...BENCHKIT,[82,16,82,138]]},
   pressIncSmith:{a:{...INCL, elbow:[88,90], hand:[90,66]}, b:{elbow:[84,54], hand:[90,32]}, kit:[...INCLKIT,[90,8,90,138]]},
@@ -565,9 +564,9 @@ const FIGS = {
   hack:     {a:{hip:[90,80], sh:[76,45], elbow:[90,64], hand:[90,44], foot:[114,134]}, b:{hip:[102,110], sh:[88,75], elbow:[102,94], hand:[102,74]}, kit:[[58,14,116,140],[104,140,134,126]], loadAt:'sh'},
   bulgarian:{a:{hip:[100,76], sh:[100,38], hand:[102,84], foot:[124,136], foot2:[66,112]}, b:{hip:[100,98], sh:[100,60], hand:[102,106]}, kb2:-1, kit:[[52,118,80,118],[58,118,58,138],[76,118,76,138]]},
   rowDb:    {a:{...BENT, hand:[122,116]}, b:{hand:[112,90]}, kit:[[108,102,154,102],[116,102,116,138],[146,102,146,138]]},
-  rowChest: {a:{hip:[86,84], sh:[115,60], foot:[78,136], hand:[117,104]}, b:{hand:[108,80]}, kit:[[82,96,119,66],[100,82,100,138],[88,139,112,139]]},
+  rowChest: {a:{hip:[86,84], sh:[115,60], foot:[52,136], hand:[117,105.5]}, b:{hand:[108,80]}, kit:[[82,96,119,66],[100,82,100,138],[88,139,112,139]]},
   rowMachine:{a:{...SEAT, elbow:[114,70], hand:[136,72]}, b:{elbow:[78,80], hand:[100,76]}, kit:[[84,106,116,106],[100,106,100,138],[109,64,109,104]], lever:[158,136]},
-  spider:   {a:{hip:[86,84], sh:[115,60], foot:[78,136], elbow:[117,84], hand:[118,106]}, b:{hand:[130,66]}, kit:[[82,96,119,66],[100,82,100,138],[88,139,112,139]]},
+  spider:   {a:{hip:[86,84], sh:[115,60], foot:[52,136], elbow:[117,84], hand:[118,106]}, b:{hand:[130,66]}, kit:[[82,96,119,66],[100,82,100,138],[88,139,112,139]]},
   concentration:{a:{hip:[98,100], sh:[118,72], foot:[136,136], elbow:[126,96], hand:[130,117]}, b:{hand:[118,76]}, kit:[[84,106,116,106],[100,106,100,138]]},
   curlBayes:{a:{...ST, elbow:[94,57], hand:[87,78]}, b:{hand:[107,41]}, cable:[26,136]},
   ohextCable:{a:{...SEAT, elbow:[96,38], hand:[80,48]}, b:{hand:[97,16]}, kit:SEATKIT, cable:[44,134]},
@@ -584,12 +583,12 @@ const FIGS = {
   lowhigh:  {...FSTAND, a:{...FSLEGS, elbow:[138,72], hand:[156,90]}, b:{elbow:[120,58], hand:[104,42]}, cable:[188,136]},
   pulldownF:{...FSEAT, a:{...FLEGS, elbow:[136,36], hand:[146,14]}, b:{elbow:[140,78], hand:[134,54]}, bar:10, cableC:[100,0], kit:FSEATKIT},
   pulldownN:{...FSEAT, a:{...FLEGS, elbow:[118,36], hand:[111,14]}, b:{elbow:[128,80], hand:[111,58]}, bar:4, cableC:[100,0], kit:FSEATKIT},
-  pullupF:  {view:'front', shY:60, hipY:102, a:{hand:[130,16], knee:[110,128], foot:[112,150]}, lift:-34, handFixed:true, kit:[[58,16,142,16]], scale:.85, dy:-6},
+  pullupF:  {view:'front', shY:60, hipY:102, a:{hand:[130,16], knee:[110,128], foot:[112,150]}, lift:-34, handFixed:true, kit:[[58,16,142,16]], scale:.85, dy:-12},
   abductF:  {...FSEAT, a:{elbow:[122,82], hand:[112,100], knee:[110,112], foot:[110,136]}, b:{knee:[134,112], foot:[134,136]}, pad:'knee', kit:FSEATKIT},
   adductF:  {...FSEAT, a:{elbow:[122,82], hand:[112,100], knee:[134,112], foot:[134,136]}, b:{knee:[110,112], foot:[110,136]}, pad:'knee', kit:FSEATKIT},
   dbflyLie: {view:'front', lying:true, shY:86, hipY:86, a:{elbow:[141,91], hand:[163,85]}, b:{elbow:[119,60], hand:[106,38]}, kit:[[64,98,136,98],[76,98,76,138],[124,98,124,138]]},
   pulldownD:{...FSEAT, a:{...FLEGS, elbow:[126,38], hand:[128,16]}, b:{elbow:[146,78], hand:[140,56]}, lever:[110,3], kit:[...FSEATKIT,[84,3,116,3]]},
-  pullupN:  {view:'front', shY:60, hipY:102, a:{hand:[117,16], knee:[110,128], foot:[112,150]}, lift:-30, handFixed:true, kit:[[58,16,142,16]], scale:.85, dy:-6},
+  pullupN:  {view:'front', shY:60, hipY:102, a:{elbow:[118,38], hand:[117,16], knee:[110,128], foot:[112,150]}, b:{elbow:[122,69]}, lift:-30, handFixed:true, kit:[[58,16,142,16]], scale:.85, dy:-12},
   pullupAssist:{view:'front', shY:60, hipY:102, a:{hand:[130,16], knee:[110,126], foot:[110,130]}, lift:-34, handFixed:true, pad:'kneebar', kit:[[58,16,142,16]], scale:.85, dy:-6},
   revCable: {...FSTAND, a:{...FSLEGS, elbow:[112,48], hand:[104,56]}, b:{elbow:[140,42], hand:[162,40]}, cable:[30,8]},
   twistF:   {view:'front', shY:74, hipY:118, a:{knee:[120,106], foot:[120,136], elbow:[124,92], hand:[105,98]}, shift:{a:[-34,2], b:[34,2]}},
@@ -635,7 +634,7 @@ Diverging seated row|rowMachine|h
 T-bar row|rowBent|bar
 Chest-supported row|rowChest|db
 Machine row|rowMachine|h
-Inverted row|rowInv|
+Inverted row|rowInv|h
 Face pull|facepull|h
 Hyperextension|hyper|
 Good morning|goodm|bar
@@ -718,7 +717,7 @@ Kettlebell swing|swing|db`.split('\n').forEach(line => { const [name, fig, load]
 const STILL = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 function bend(root, target, l1, l2, dir){        // two-bone reach: returns the middle joint and the (clamped) end
   let dx = target[0]-root[0], dy = target[1]-root[1], d = Math.hypot(dx, dy) || 0.001;
-  const max = l1 + l2 - 0.5;
+  const max = l1 + l2 - 0.15;      // a fully extended limb reads as straight
   if (d > max){ target = [root[0] + dx/d*max, root[1] + dy/d*max]; dx = target[0]-root[0]; dy = target[1]-root[1]; d = max; }
   const dd = Math.max(d, Math.abs(l1-l2) + 0.5), a = (l1*l1 - l2*l2 + dd*dd) / (2*dd), h = Math.sqrt(Math.max(0, l1*l1 - a*a));
   return {j:[root[0] + dx/d*a - dir*h*dy/d, root[1] + dy/d*a + dir*h*dx/d], t:target};
@@ -726,7 +725,7 @@ function bend(root, target, l1, l2, dir){        // two-bone reach: returns the 
 const figAt = (T, t) => k => T.b && T.b[k] ? [T.a[k][0] + (T.b[k][0]-T.a[k][0])*t, T.a[k][1] + (T.b[k][1]-T.a[k][1])*t] : T.a[k];
 function figFrame(T, t){             // side view
   const g = figAt(T, t), hip = g('hip'), sh = g('sh');
-  const arm = T.a.elbow ? {j:g('elbow'), t:g('hand')} : bend(sh, g('hand'), 24, 22, T.eb || 1), leg = bend(hip, g('foot'), 33, 33, T.kb || -1);
+  const arm = T.a.elbow ? {j:g('elbow'), t:g('hand')} : bend(sh, g('hand'), 24, 22, T.eb || 1), leg = T.a.knee ? {j:g('knee'), t:g('foot')} : bend(hip, g('foot'), 33, 33, T.kb || -1);
   const d = Math.hypot(sh[0]-hip[0], sh[1]-hip[1]) || 1;
   const f = {hip, sh, head:[sh[0] + (sh[0]-hip[0])/d*13, sh[1] + (sh[1]-hip[1])/d*13], elbow:arm.j, hand:arm.t, knee:leg.j, foot:leg.t};
   if (T.a.foot2){ const l2 = bend(hip, g('foot2'), 33, 33, T.kb2 || -1); f.knee2 = l2.j; f.foot2 = l2.t; }
@@ -1090,7 +1089,7 @@ function logView(){
       <div class="entry-info"><div>
       <p class="target">${planLine(type, e.exId)}</p>
       <p class="last">${prev ? `Last time, ${shortDate(prev.key)}: ${esc(summary(prev.sets, e.exId).join(', then '))}${prev.note ? `<br>“${esc(prev.note)}”` : ''}` : 'First time logging this one'}</p>
-      </div>${FIGMAP[e.exId] ? `<button class="figbtn" data-act="show-musc" data-id="${esc(e.exId)}" aria-label="Show the muscles ${esc(exName(e.exId))} works">${figSVG(e.exId)}</button>` : ''}</div>
+      </div></div>
       <div class="sets">${e.sets.map((s, j) => `
         <div class="set" data-s="${j}">
           <span class="n">${j+1}</span>
@@ -1560,7 +1559,6 @@ function onAct(e){
     case 'open-day': ui.date = b.dataset.k; go('log'); break;
     case 'to-log': go('log'); break;
     case 'pick-prog': openSheet({type:'picker', mode:'prog', q:''}); break;
-    case 'show-musc': ui.mx = b.dataset.id; go('musc'); break;
     case 'pick-musc': openSheet({type:'picker', mode:'musc', q:''}); break;
     case 'range': ui.range = +b.dataset.n; render(); break;
     case 'metric': ui.metric = b.dataset.m; render(); break;
